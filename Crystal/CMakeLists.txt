@@ -5,6 +5,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_BINARY_DIR ${PROJECT_SOURCE_DIR}/out)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(SDL_STATIC on)
 
 include_directories(${PROJECT_SOURCE_DIR}/include)
 
@@ -38,12 +39,16 @@ set(HEADERS
 
 	"include/generic/RefCounter.hpp"
 	"include/generic/SubAllocator.hpp"
+
+	"include/rendering/GraphicsContext.hpp"
 )
 
 set(SOURCES
 	"src/Application.cpp"
 
 	"src/generic/SubAllocator.cpp"
+
+	"src/rendering/GraphicsContext.cpp"
 )
 
 add_library(Crystal STATIC ${PROJECT_SOURCE_DIR}/${SOURCES} ${PROJECT_SOURCE_DIR}/${HEADERS})
@@ -52,7 +57,7 @@ target_include_directories(Crystal PUBLIC ${PROJECT_SOURCE_DIR}/include)
 
 target_link_libraries(Crystal
 	PUBLIC
-	SDL3::SDL3
+	SDL3::SDL3-static
 	glm::glm
 	EnTT::EnTT
 )
