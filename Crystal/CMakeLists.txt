@@ -35,10 +35,15 @@ FetchContent_MakeAvailable(entt)
 set(HEADERS
 	"include/Application.hpp"
 	"include/EntryPoint.hpp"
+
+	"include/generic/RefCounter.hpp"
+	"include/generic/SubAllocator.hpp"
 )
 
 set(SOURCES
 	"src/Application.cpp"
+
+	"src/generic/SubAllocator.cpp"
 )
 
 add_library(Crystal STATIC ${PROJECT_SOURCE_DIR}/${SOURCES} ${PROJECT_SOURCE_DIR}/${HEADERS})
