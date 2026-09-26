@@ -5,7 +5,7 @@
 #include <SDL3/SDL_events.h>
 
 #include "rendering/GraphicsContext.hpp"
-
+#include "generic/Logger.hpp"
 
 using namespace Cry;
 
@@ -20,6 +20,10 @@ void Application::Run() {
 	GraphicsContext* ctx = new GraphicsContext();
 	ctx->Init();
 
+	Logger::Log("info");
+	Logger::LogWarning("warning");
+	Logger::LogError("error");
+
 	Start();
 	while (!quit) {
 		while (SDL_PollEvent(&event)) {
@@ -30,6 +34,7 @@ void Application::Run() {
 
 		Update();
 		Render();
+		Logger::Update();
 	}
 	Exit();
 	ctx->Release();

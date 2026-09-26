@@ -39,6 +39,7 @@ set(HEADERS
 
 	"include/generic/RefCounter.hpp"
 	"include/generic/SubAllocator.hpp"
+	"include/generic/Logger.hpp"
 
 	"include/rendering/GraphicsContext.hpp"
 )
@@ -47,6 +48,7 @@ set(SOURCES
 	"src/Application.cpp"
 
 	"src/generic/SubAllocator.cpp"
+	"src/generic/Logger.cpp"
 
 	"src/rendering/GraphicsContext.cpp"
 )
