@@ -44,6 +44,8 @@ set(HEADERS
 	"include/rendering/GraphicsContext.hpp"
 	"include/rendering/RenderPass.hpp"
 	"include/rendering/resources/Buffer.hpp"
+	"include/rendering/resources/Shader.hpp"
+	"include/rendering/resources/GraphicsPipeline.hpp"
 )
 
 set(SOURCES
@@ -55,6 +57,8 @@ set(SOURCES
 	"src/rendering/GraphicsContext.cpp"
 	"src/rendering/RenderPass.cpp"
 	"src/rendering/resources/Buffer.cpp"
+	"src/rendering/resources/Shader.cpp"
+	"src/rendering/resources/GraphicsPipeline.cpp"
 )
 
 add_library(Crystal STATIC ${PROJECT_SOURCE_DIR}/${SOURCES} ${PROJECT_SOURCE_DIR}/${HEADERS})

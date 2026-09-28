@@ -35,15 +35,40 @@ void RenderPass::Begin() {
 }
 
 void RenderPass::End() {
+
 	if (!sRenderPassPtr || !mCommandBufferPtr) {
 		Logger::LogError("RenderPass must call Begin() before End()");
 		throw;
 	}
+	SDL_DrawGPUIndexedPrimitives(sRenderPassPtr, 3, 1, 0, 0, 0);
 	SDL_EndGPURenderPass(sRenderPassPtr);
 	SDL_SubmitGPUCommandBuffer(mCommandBufferPtr);
 	sRenderPassPtr = nullptr;
 	mCommandBufferPtr = nullptr;
 	mRenderTargetPtr = nullptr;
-
 }
 
+void RenderPass::BindPipeline(GraphicsPipeline& pipeline) {
+	SDL_BindGPUGraphicsPipeline(sRenderPassPtr, pipeline.GetPipelinePtr());
+}
+
+void RenderPass::BindVertexBuffer(Buffer& buffer, const std::size_t& offset) {
+	SDL_GPUBufferBinding bufferBindings[1] = {
+		{
+			.buffer = buffer.GetBufferPtr(),
+			.offset = static_cast<std::uint32_t>(offset),
+		}
+	};
+	SDL_BindGPUVertexBuffers(sRenderPassPtr, 0, bufferBindings, 1);
+}
+
+void RenderPass::BindIndexBuffer(Buffer& buffer, const std::size_t& offset) {
+	SDL_GPUBufferBinding bufferBindings[1] = {
+		{
+			.buffer = buffer.GetBufferPtr(),
+			.offset = static_cast<std::uint32_t>(offset),
+		}
+	};
+
+	SDL_BindGPUIndexBuffer(sRenderPassPtr, bufferBindings, SDL_GPU_INDEXELEMENTSIZE_32BIT);
+}

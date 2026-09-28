@@ -1,4 +1,4 @@
-#include "rendering/resource/Shader.hpp"
+#include "rendering/resources/Shader.hpp"
 #include "rendering/GraphicsContext.hpp"
 
 using namespace Cry;

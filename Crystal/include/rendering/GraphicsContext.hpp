@@ -16,6 +16,7 @@ namespace Cry {
 
 		SDL_GPUCommandBuffer* GetCommandBuffer();
 		RefCounter<SDL_GPUTexture> GetActiveRenderTarget(SDL_GPUCommandBuffer* commandBuffer);
+		SDL_GPUTextureFormat GetSwapchainFormat();
 
 	private:
 

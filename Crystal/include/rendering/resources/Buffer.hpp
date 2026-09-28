@@ -17,7 +17,7 @@ namespace Cry {
 		RefCounter<SDL_GPUBuffer> GetBufferPtr();
 
 
-		void CopyData(void* data, const std::uint32_t& size, const std::uint32_t& offset = 0, const bool& cycle = true);
+		void CopyData(void* data, const std::uint32_t& size, const std::uint32_t& offset, const bool& cycle = true);
 		std::size_t CopyData(void* data, const std::uint32_t& size, const bool& cycle = true);
 		void FreeRegion(const std::size_t& offset);
 

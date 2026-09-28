@@ -6,7 +6,7 @@ namespace Cry {
 	class GraphicsContext;
 	class Shader {
 	public:
-		Shader(const SDL_GPUShaderCreateInfo& desc, RefCounter<GraphicsContext> context = nullptr);
+		Shader(const SDL_GPUShaderCreateInfo& desc, RefCounter<GraphicsContext> contextPtr = nullptr);
 		virtual ~Shader();
 		RefCounter<SDL_GPUShader> GetShaderPtr() const;
 	private:

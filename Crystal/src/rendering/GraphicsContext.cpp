@@ -65,3 +65,7 @@ RefCounter<SDL_GPUTexture> GraphicsContext::GetActiveRenderTarget(SDL_GPUCommand
 	SDL_WaitAndAcquireGPUSwapchainTexture(commandBuffer, mWindowPtr, &texture, &width, &height);
 	return texture;
 }
+
+SDL_GPUTextureFormat Cry::GraphicsContext::GetSwapchainFormat() {
+	return SDL_GetGPUSwapchainTextureFormat(mGpuDevicePtr, mWindowPtr);
+}

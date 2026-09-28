@@ -1,6 +1,8 @@
 #pragma once
 #include <SDL3/SDL_gpu.h>
 #include "generic/RefCounter.hpp"
+#include "rendering/resources/GraphicsPipeline.hpp"
+#include "rendering/resources/Buffer.hpp"
 namespace Cry {
 	class GraphicsContext;
 
@@ -12,7 +14,9 @@ namespace Cry {
 		void Begin();
 		void End();
 
-		
+		void BindPipeline(GraphicsPipeline& pipeline);
+		void BindVertexBuffer(Buffer& buffer, const std::size_t& offset);
+		void BindIndexBuffer(Buffer& buffer, const std::size_t& offset);
 	private:
 
 		SDL_GPUCommandBuffer* mCommandBufferPtr = nullptr;

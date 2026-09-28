@@ -37,7 +37,7 @@ Buffer::~Buffer() {
 }
 
 RefCounter<SDL_GPUBuffer> Buffer::GetBufferPtr() {
-	return RefCounter<SDL_GPUBuffer>();
+	return mBufferPtr;
 }
 
 void Buffer::CopyData(void* data, const std::uint32_t& size, const std::uint32_t& offset, const bool& cycle) {

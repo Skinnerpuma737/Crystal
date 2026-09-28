@@ -39,4 +39,5 @@ void Application::Run() {
 	Exit();
 	ctx->Release();
 	delete ctx;
+	Logger::Update();
 }
