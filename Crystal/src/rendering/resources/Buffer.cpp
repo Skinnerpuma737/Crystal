@@ -1,0 +1,84 @@
+#include "rendering/resources/Buffer.hpp"
+#include <SDL3/SDL_gpu.h>
+#include <SDL3/SDL_stdinc.h>
+#include <SDL3/SDL_error.h>
+
+#include "rendering/GraphicsContext.hpp"
+#include "generic/Logger.hpp"
+
+using namespace Cry;
+
+Buffer::Buffer(const std::uint32_t& size, SDL_GPUBufferUsageFlags type, RefCounter<GraphicsContext> contextPtr) {
+	mGraphicsContextPtr = contextPtr;
+	if (!contextPtr)
+		mGraphicsContextPtr = GraphicsContext::GetGraphicsContextPtr();
+
+	mGpuDevicePtr = mGraphicsContextPtr->GetGpuDevicePtr();
+
+	SDL_GPUBufferCreateInfo info{
+		.usage = type,
+		.size = size,
+	};
+
+	mBufferPtr = RefCounter<SDL_GPUBuffer>(SDL_CreateGPUBuffer(mGpuDevicePtr, &info));
+	if (!mBufferPtr)
+		Logger::LogError(SDL_GetError());
+
+	mSubAllocatorPtr = std::make_shared<SubAllocator>(size);
+}
+
+Buffer::~Buffer() {
+	if (!mBufferPtr || mBufferPtr.GetReferenceCount() > 1)
+		return;
+
+	Logger::Log("Deallocating Buffer");
+	SDL_WaitForGPUIdle(mGpuDevicePtr);
+	SDL_ReleaseGPUBuffer(mGpuDevicePtr, mBufferPtr);
+}
+
+RefCounter<SDL_GPUBuffer> Buffer::GetBufferPtr() {
+	return RefCounter<SDL_GPUBuffer>();
+}
+
+void Buffer::CopyData(void* data, const std::uint32_t& size, const std::uint32_t& offset, const bool& cycle) {
+	SDL_GPUTransferBufferCreateInfo transferInfo{
+	.usage = SDL_GPU_TRANSFERBUFFERUSAGE_UPLOAD,
+	.size = size,
+	};
+
+	SDL_GPUTransferBuffer* buffer = SDL_CreateGPUTransferBuffer(mGpuDevicePtr, &transferInfo);
+
+	void* mappedBuffer = SDL_MapGPUTransferBuffer(mGpuDevicePtr, buffer, false);
+	SDL_memcpy(mappedBuffer, data, size);
+	SDL_UnmapGPUTransferBuffer(mGpuDevicePtr, buffer);
+
+	SDL_GPUCommandBuffer* commandBuffer = mGraphicsContextPtr->GetCommandBuffer();
+	SDL_GPUCopyPass* copyPass = SDL_BeginGPUCopyPass(commandBuffer);
+
+	SDL_GPUTransferBufferLocation location{
+		.transfer_buffer = buffer,
+		.offset = 0,
+	};
+
+	SDL_GPUBufferRegion region{
+		.buffer = mBufferPtr,
+		.offset = offset,
+		.size = size,
+	};
+
+	SDL_UploadToGPUBuffer(copyPass, &location, &region, cycle);
+	SDL_EndGPUCopyPass(copyPass);
+	SDL_SubmitGPUCommandBuffer(commandBuffer);
+
+	SDL_ReleaseGPUTransferBuffer(mGpuDevicePtr, buffer);
+}
+
+std::size_t Buffer::CopyData(void* data, const std::uint32_t& size, const bool& cycle) {
+	std::uint32_t offset = static_cast<std::uint32_t>(mSubAllocatorPtr->GetOffset(static_cast<std::uint32_t>(size)));
+	CopyData(data, size, offset);
+	return offset;
+}
+
+void Buffer::FreeRegion(const std::size_t& offset) {
+	mSubAllocatorPtr->FreeRegion(offset);
+}

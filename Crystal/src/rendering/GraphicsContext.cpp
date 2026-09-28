@@ -25,6 +25,7 @@ void GraphicsContext::Init() {
 		Logger::LogError(SDL_GetError());
 	}
 
+
 	SDL_ClaimWindowForGPUDevice(mGpuDevicePtr, mWindowPtr);
 }
 
