@@ -42,6 +42,7 @@ set(HEADERS
 	"include/generic/Logger.hpp"
 
 	"include/rendering/GraphicsContext.hpp"
+	"include/rendering/RenderPass.hpp"
 )
 
 set(SOURCES
@@ -51,15 +52,22 @@ set(SOURCES
 	"src/generic/Logger.cpp"
 
 	"src/rendering/GraphicsContext.cpp"
+	"src/rendering/RenderPass.cpp"
 )
 
 add_library(Crystal STATIC ${PROJECT_SOURCE_DIR}/${SOURCES} ${PROJECT_SOURCE_DIR}/${HEADERS})
 
 target_include_directories(Crystal PUBLIC ${PROJECT_SOURCE_DIR}/include)
 
+if (!MSVC)
+	set(COMPILE_OPTS stdc++exp)
+endif (!MSVC)
+
 target_link_libraries(Crystal
 	PUBLIC
 	SDL3::SDL3-static
 	glm::glm
 	EnTT::EnTT
+	PRIVATE
+	${COMPILE_OPTS}
 )

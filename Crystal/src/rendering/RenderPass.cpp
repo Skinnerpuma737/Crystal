@@ -1,0 +1,49 @@
+#include "rendering/RenderPass.hpp"
+#include "rendering/GraphicsContext.hpp"
+#include "generic/Logger.hpp"
+using namespace Cry;
+
+SDL_GPURenderPass* RenderPass::sRenderPassPtr = nullptr;
+
+RenderPass::RenderPass(RefCounter<GraphicsContext> contextPtr) {
+	mGraphicsContextPtr = contextPtr;
+	if (!mGraphicsContextPtr)
+		mGraphicsContextPtr = GraphicsContext::GetGraphicsContextPtr();
+	mColorInfo = {
+		.clear_color = {0.388f,0.584f,0.933f,1.0f},
+		.load_op = SDL_GPU_LOADOP_CLEAR,
+		.store_op = SDL_GPU_STOREOP_STORE
+	};
+}
+
+RenderPass::~RenderPass() {
+	
+}
+
+void RenderPass::Begin() {
+	if (sRenderPassPtr) {
+		Logger::LogError("Previous RenderPass must call End() before Begin() can be called");
+		throw;
+	}
+
+	mCommandBufferPtr = mGraphicsContextPtr->GetCommandBuffer();
+	mRenderTargetPtr = mGraphicsContextPtr->GetActiveRenderTarget(mCommandBufferPtr);
+
+	mColorInfo.texture = mRenderTargetPtr;
+
+	sRenderPassPtr = SDL_BeginGPURenderPass(mCommandBufferPtr, &mColorInfo, 1, nullptr);
+}
+
+void RenderPass::End() {
+	if (!sRenderPassPtr || !mCommandBufferPtr) {
+		Logger::LogError("RenderPass must call Begin() before End()");
+		throw;
+	}
+	SDL_EndGPURenderPass(sRenderPassPtr);
+	SDL_SubmitGPUCommandBuffer(mCommandBufferPtr);
+	sRenderPassPtr = nullptr;
+	mCommandBufferPtr = nullptr;
+	mRenderTargetPtr = nullptr;
+
+}
+

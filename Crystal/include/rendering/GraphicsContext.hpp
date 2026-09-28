@@ -14,6 +14,8 @@ namespace Cry {
 		static RefCounter<GraphicsContext> GetGraphicsContextPtr();
 		RefCounter<SDL_GPUDevice> GetGpuDevicePtr();
 
+		SDL_GPUCommandBuffer* GetCommandBuffer();
+		RefCounter<SDL_GPUTexture> GetActiveRenderTarget(SDL_GPUCommandBuffer* commandBuffer);
 
 	private:
 

@@ -35,6 +35,8 @@ void Logger::LogError(const std::string& msg) {
 
 	std::unique_lock lock(sLoggerPtr->mPendingMutex);
 	sLoggerPtr->mPending.push("\033[0;31m[ERROR]: " + msg + " at " + std::stacktrace::current()[1].source_file() + ":" + std::to_string(std::stacktrace::current()[1].source_line()) + "");
+	lock.unlock();
+	Update();
 }
 
 void Logger::Update() {
