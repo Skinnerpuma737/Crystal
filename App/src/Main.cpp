@@ -20,8 +20,8 @@ public:
 	Cry::GraphicsPipeline* pipeline = nullptr;
 	void Start() override {
 		test = new Cry::RenderPass();
-		vertexBuffer = new Cry::Buffer(sizeof(Vertex) * 6, SDL_GPU_BUFFERUSAGE_VERTEX);
-		indexBuffer = new Cry::Buffer(sizeof(std::uint32_t) * 6, SDL_GPU_BUFFERUSAGE_INDEX);
+		vertexBuffer = new Cry::Buffer(sizeof(Vertex) * 3, Cry::BufferType::Vertex);
+		indexBuffer = new Cry::Buffer(sizeof(std::uint32_t) * 3, Cry::BufferType::Index);
 		void* buffer;
 		std::size_t bytes;
 		buffer = SDL_LoadFile("vert.spv", &bytes);
@@ -83,8 +83,8 @@ public:
 			0,1,2
 		};
 
-		vertexBuffer->CopyData(&verts, sizeof(Vertex)*3, 0u);
-		indexBuffer->CopyData(&tris, sizeof(std::uint32_t) * 3, 0u);
+		vertexBuffer->CopyData(&verts, sizeof(Vertex)*3);
+		indexBuffer->CopyData(&tris, sizeof(std::uint32_t) * 3);
 
 
 	}
@@ -93,6 +93,7 @@ public:
 		test->BindPipeline(*pipeline);
 		test->BindVertexBuffer(*vertexBuffer, 0);
 		test->BindIndexBuffer(*indexBuffer, 0);
+		test->DrawIndexed(3, 1);
 		test->End();
 	}
 	

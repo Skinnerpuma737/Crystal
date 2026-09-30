@@ -8,7 +8,7 @@
 
 using namespace Cry;
 
-Buffer::Buffer(const std::uint32_t& size, SDL_GPUBufferUsageFlags type, RefCounter<GraphicsContext> contextPtr) {
+Buffer::Buffer(const std::uint32_t& size, BufferType type, RefCounter<GraphicsContext> contextPtr) {
 	mGraphicsContextPtr = contextPtr;
 	if (!contextPtr)
 		mGraphicsContextPtr = GraphicsContext::GetGraphicsContextPtr();
@@ -16,7 +16,7 @@ Buffer::Buffer(const std::uint32_t& size, SDL_GPUBufferUsageFlags type, RefCount
 	mGpuDevicePtr = mGraphicsContextPtr->GetGpuDevicePtr();
 
 	SDL_GPUBufferCreateInfo info{
-		.usage = type,
+		.usage = static_cast<SDL_GPUBufferUsageFlags>(type),
 		.size = size,
 	};
 

@@ -17,6 +17,8 @@ namespace Cry {
 		void BindPipeline(GraphicsPipeline& pipeline);
 		void BindVertexBuffer(Buffer& buffer, const std::size_t& offset);
 		void BindIndexBuffer(Buffer& buffer, const std::size_t& offset);
+
+		void DrawIndexed(const std::uint32_t& indexCount, const std::uint32_t& instanceCount, const std::uint32_t& indexOffset = 0, const std::int32_t& vertexOffset = 0);
 	private:
 
 		SDL_GPUCommandBuffer* mCommandBufferPtr = nullptr;

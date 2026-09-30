@@ -21,7 +21,7 @@ std::size_t SubAllocator::GetOffset(const std::size_t& size) {
 		offset = end + 1;
 	}
 	assert(offset < mBlock);
-	assert(offset + size < mBlock);
+	assert(offset + size <= mBlock);
 	mAllocatedRegions.emplace(offset, offset + size);
 	return offset;
 

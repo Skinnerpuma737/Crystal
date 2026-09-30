@@ -16,10 +16,24 @@ GraphicsPipeline::GraphicsPipeline(const PipelineDesc& desc, RefCounter<Graphics
 		{
 			.slot = 0,
 			.pitch = desc.Pitch,
-			.input_rate = SDL_GPU_VERTEXINPUTRATE_VERTEX,
+			.input_rate = static_cast<SDL_GPUVertexInputRate>(desc.InputRate),
 			.instance_step_rate = 0,
 		}
 	};
+	
+	std::vector<SDL_GPUVertexAttribute> attributes;
+	attributes.reserve(desc.BufferLayout.size());
+
+
+	std::uint32_t location = 0;
+	for (BufferLayout l : desc.BufferLayout) {
+		attributes.push_back({
+			.location = location,
+			.buffer_slot = 0,
+			.format = static_cast<SDL_GPUVertexElementFormat>(l),
+			});
+		location++;
+	}
 
 	SDL_GPUVertexAttribute attributes[2] = {
 		{
@@ -78,4 +92,8 @@ GraphicsPipeline::~GraphicsPipeline() {
 
 RefCounter<SDL_GPUGraphicsPipeline> GraphicsPipeline::GetPipelinePtr() const {
 	return mPipelinePtr;
+}
+
+std::uint32_t Cry::GraphicsPipeline::GetOffsetValue(BufferLayout layout) {
+	return std::uint32_t();
 }

@@ -40,7 +40,7 @@ void RenderPass::End() {
 		Logger::LogError("RenderPass must call Begin() before End()");
 		throw;
 	}
-	SDL_DrawGPUIndexedPrimitives(sRenderPassPtr, 3, 1, 0, 0, 0);
+	
 	SDL_EndGPURenderPass(sRenderPassPtr);
 	SDL_SubmitGPUCommandBuffer(mCommandBufferPtr);
 	sRenderPassPtr = nullptr;
@@ -71,4 +71,8 @@ void RenderPass::BindIndexBuffer(Buffer& buffer, const std::size_t& offset) {
 	};
 
 	SDL_BindGPUIndexBuffer(sRenderPassPtr, bufferBindings, SDL_GPU_INDEXELEMENTSIZE_32BIT);
+}
+
+void Cry::RenderPass::DrawIndexed(const std::uint32_t& indexCount, const std::uint32_t& instanceCount, const std::uint32_t& indexOffset, const std::int32_t& vertexOffset) {
+	SDL_DrawGPUIndexedPrimitives(sRenderPassPtr, indexCount, instanceCount, indexOffset, vertexOffset, 0);
 }
