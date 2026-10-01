@@ -1,5 +1,6 @@
 #include "rendering/resources/GraphicsPipeline.hpp"
 #include <SDL3/SDL_gpu.h>
+#include <cstdint>
 #include "rendering/GraphicsContext.hpp"
 #include "generic/Logger.hpp"
 
@@ -26,16 +27,19 @@ GraphicsPipeline::GraphicsPipeline(const PipelineDesc& desc, RefCounter<Graphics
 
 
 	std::uint32_t location = 0;
+	std::uint32_t offset = 0;
 	for (BufferLayout l : desc.BufferLayout) {
 		attributes.push_back({
 			.location = location,
 			.buffer_slot = 0,
 			.format = static_cast<SDL_GPUVertexElementFormat>(l),
+			.offset = offset,
 			});
 		location++;
+		offset += GetOffsetValue(l);
 	}
 
-	SDL_GPUVertexAttribute attributes[2] = {
+	/*SDL_GPUVertexAttribute attributes[2] = {
 		{
 			.location = 0,
 			.buffer_slot = 0,
@@ -48,7 +52,7 @@ GraphicsPipeline::GraphicsPipeline(const PipelineDesc& desc, RefCounter<Graphics
 			.format = SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4,
 			.offset = sizeof(float) * 3
 		}
-	};
+	};*/
 
 	SDL_GPUColorTargetDescription colorDescs[1] = {};
 	colorDescs[0].format = mGraphicsContextPtr->GetSwapchainFormat();
@@ -59,8 +63,8 @@ GraphicsPipeline::GraphicsPipeline(const PipelineDesc& desc, RefCounter<Graphics
 		.vertex_input_state = {
 			.vertex_buffer_descriptions = bufferDescs,
 			.num_vertex_buffers = 1,
-			.vertex_attributes = attributes,
-			.num_vertex_attributes = 2
+			.vertex_attributes = attributes.data(),
+			.num_vertex_attributes = static_cast<std::uint32_t>(attributes.size()),
 		},
 		.primitive_type = desc.Topology,
 		.rasterizer_state = {
@@ -95,5 +99,50 @@ RefCounter<SDL_GPUGraphicsPipeline> GraphicsPipeline::GetPipelinePtr() const {
 }
 
 std::uint32_t Cry::GraphicsPipeline::GetOffsetValue(BufferLayout layout) {
-	return std::uint32_t();
+	std::uint32_t offsets[] = {
+		0,
+		sizeof(std::int32_t),
+		sizeof(std::int32_t) * 2,
+		sizeof(std::int32_t) * 3,
+		sizeof(std::int32_t) * 4,
+
+		sizeof(std::uint32_t),
+		sizeof(std::uint32_t) * 2,
+		sizeof(std::uint32_t) * 3,
+		sizeof(std::uint32_t) * 4,
+
+		sizeof(float),
+		sizeof(float) * 2,
+		sizeof(float) * 3,
+		sizeof(float) * 4,
+
+		sizeof(char) * 2,
+		sizeof(char) * 4,
+
+		sizeof(unsigned char) * 2,
+		sizeof(unsigned char) * 4,
+
+		sizeof(char) * 2,
+		sizeof(char) * 4,
+
+		sizeof(unsigned char) * 2,
+		sizeof(unsigned char) * 4,
+
+		sizeof(std::int16_t) * 2,
+		sizeof(std::int16_t) * 4,
+
+		sizeof(std::uint16_t) * 2,
+		sizeof(std::uint16_t) * 4,
+		
+		sizeof(std::int16_t) * 2,
+		sizeof(std::int16_t) * 4,
+
+		sizeof(std::uint16_t) * 2,
+		sizeof(std::uint16_t) * 4,
+
+		sizeof(float),
+		sizeof(float)*2,
+	};
+
+	return offsets[static_cast<std::size_t>(layout)];
 }

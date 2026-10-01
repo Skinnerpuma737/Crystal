@@ -26,40 +26,26 @@ public:
 		std::size_t bytes;
 		buffer = SDL_LoadFile("vert.spv", &bytes);
 
-		SDL_GPUShaderCreateInfo shaderCI = {
-			.code_size = bytes,
-			.code = static_cast<std::uint8_t*>(buffer),
-			.entrypoint = "main",
-			.format = SDL_GPU_SHADERFORMAT_SPIRV,
-			.stage = SDL_GPU_SHADERSTAGE_VERTEX,
-			.num_samplers = 0,
-			.num_storage_textures = 0,
-			.num_storage_buffers = 0,
-			.num_uniform_buffers = 0,
-		};
-
-		vShader = new Cry::Shader(shaderCI);
+		vShader = new Cry::Shader({
+				.Code = static_cast<std::uint8_t*>(buffer),	
+				.CodeSize = bytes,
+				.Type = Cry::ShaderType::Vertex
+				});
 		SDL_free(buffer);
 		buffer = SDL_LoadFile("frag.spv", &bytes);
-		
-		shaderCI = {
-			.code_size = bytes,
-			.code = static_cast<std::uint8_t*>(buffer),
-			.entrypoint = "main",
-			.format = SDL_GPU_SHADERFORMAT_SPIRV,
-			.stage = SDL_GPU_SHADERSTAGE_FRAGMENT,
-			.num_samplers = 0,
-			.num_storage_textures = 0,
-			.num_storage_buffers = 0,
-			.num_uniform_buffers = 0,
-		};
-		fShader = new Cry::Shader(shaderCI);
+			
+		fShader = new Cry::Shader({
+				.Code = static_cast<std::uint8_t*>(buffer),	
+				.CodeSize = bytes,
+				.Type = Cry::ShaderType::Fragment
+				});
 		SDL_free(buffer);
 
 		Cry::PipelineDesc pipelineDesc = {
 			.Fragment = *fShader,
 			.Vertex = *vShader,
-			.Pitch = sizeof(Vertex)
+			.Pitch = sizeof(Vertex),
+			.BufferLayout = { Cry::BufferLayout::Float3, Cry::BufferLayout::Float4 }
 		};
 
 		pipeline = new Cry::GraphicsPipeline(pipelineDesc);

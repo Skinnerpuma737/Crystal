@@ -1,5 +1,6 @@
 #pragma once
 #include <SDL3/SDL_gpu.h>
+#include <vector>
 #include "generic/RefCounter.hpp"
 #include "rendering/resources/Shader.hpp"
 #include <cstdint>

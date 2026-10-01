@@ -65,10 +65,11 @@ add_library(Crystal STATIC ${PROJECT_SOURCE_DIR}/${SOURCES} ${PROJECT_SOURCE_DIR
 
 target_include_directories(Crystal PUBLIC ${PROJECT_SOURCE_DIR}/include)
 
-if (!MSVC)
+if (NOT MSVC)
+	message(STATUS "CRYSTAL: HIT")
 	set(COMPILE_OPTS stdc++exp)
-endif (!MSVC)
-
+endif (NOT MSVC)
+message(STATUS "CRYSTAL: ${COMPILE_OPTS}")
 target_link_libraries(Crystal
 	PUBLIC
 	SDL3::SDL3-static
@@ -77,3 +78,22 @@ target_link_libraries(Crystal
 	PRIVATE
 	${COMPILE_OPTS}
 )
+
+find_package(Doxygen OPTIONAL_COMPONENTS dot)
+if (DOXYGEN_FOUND)
+	set(DOXYGEN_PROJECT_NAME      "Crystal")
+    set(DOXYGEN_EXTRACT_ALL       YES)
+    set(DOXYGEN_JAVADOC_AUTOBRIEF YES)
+    set(DOXYGEN_GENERATE_XML      YES)
+    set(DOXYGEN_XML_OUTPUT        ${CMAKE_CURRENT_BINARY_DIR}/docs/xml)
+    set(DOXYGEN_GENERATE_HTML     YES)
+    set(DOXYGEN_HTML_OUTPUT       ${CMAKE_CURRENT_BINARY_DIR}/docs/html)
+    set(DOXYGEN_HTML_DYNAMIC_SECTIONS YES)
+    set(DOXYGEN_MARKDOWN_SUPPORT YES)
+
+	doxygen_add_docs(docs
+        ${PROJECT_SOURCE_DIR}/include
+        ${PROJECT_SOURCE_DIR}/src
+    )
+	message(STATUS "Generating Documention")
+endif (DOXYGEN_FOUND)
