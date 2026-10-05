@@ -1,0 +1,24 @@
+#pragma once
+#include <SDL3/SDL_gpu.h>
+#include <string>
+#include "generic/RefCounter.hpp"
+#include "generic/Resource.hpp"
+#include "io/Stream.hpp"
+
+namespace Cry {
+	class GraphicsContext;
+	class Texture {
+	public:
+		Texture(Stream& image, const std::string& name = "texture");
+		virtual ~Texture();
+
+		Resource<SDL_GPUTexture> GetTexturePtr();
+	private:
+		int mWidth = 0;
+		int mHeight = 0;
+		Resource<SDL_GPUTexture> mGpuTexturePtr = nullptr;
+
+		RefCounter<GraphicsContext> mGraphicsContextPtr = nullptr;
+		RefCounter<SDL_GPUDevice> mGpuDevicePtr = nullptr;
+	};
+}

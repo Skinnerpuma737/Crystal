@@ -1,5 +1,6 @@
 #include "rendering/resources/Shader.hpp"
 #include "SDL3/SDL_gpu.h"
+#include "generic/Logger.hpp"
 #include "rendering/GraphicsContext.hpp"
 
 using namespace Cry;
@@ -23,16 +24,17 @@ Shader::Shader(const ShaderDesc& desc, RefCounter<GraphicsContext> context) {
 		.num_uniform_buffers = desc.UniformBufferCount
 	};
 
-	mShaderPtr = RefCounter<SDL_GPUShader>(SDL_CreateGPUShader(mGpuDevicePtr, &shaderCI));
+	mShaderPtr = Resource<SDL_GPUShader>(SDL_CreateGPUShader(mGpuDevicePtr, &shaderCI), [device = mGpuDevicePtr](RefCounter<SDL_GPUShader> type) mutable {
+		Logger::Log("Deallocating Shader");
+		SDL_WaitForGPUIdle(device);
+		SDL_ReleaseGPUShader(device, type);
+			});
 }
 Shader::~Shader() {
-	if (!mShaderPtr || mShaderPtr.GetReferenceCount() > 1)
-		return;
-
-	SDL_WaitForGPUIdle(mGpuDevicePtr);
-	SDL_ReleaseGPUShader(mGpuDevicePtr, mShaderPtr);
+	
+	
 }
 
-RefCounter<SDL_GPUShader> Shader::GetShaderPtr() const {
+Resource<SDL_GPUShader> Shader::GetShaderPtr() const {
 	return mShaderPtr;
 }

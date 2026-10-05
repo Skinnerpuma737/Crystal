@@ -1,5 +1,9 @@
 #pragma once
-
+//#define DEBUG_SCOPE
+#ifdef DEBUG_SCOPE
+#include <iostream>
+#include <stacktrace>
+#endif
 namespace Cry {
 	template<typename T>
 	class RefCounter {
@@ -12,7 +16,7 @@ namespace Cry {
 			}
 		}
 
-		RefCounter(RefCounter<T>& other) {
+		RefCounter(RefCounter<T>& other) {	
 			mPtr = other.mPtr;
 			mReferenceCounter = other.mReferenceCounter;
 			if (mPtr) {
@@ -20,7 +24,7 @@ namespace Cry {
 			}
 		}
 
-		RefCounter(const RefCounter<T>& other) {
+		RefCounter(const RefCounter<T>& other) {	
 			mPtr = other.mPtr;
 			mReferenceCounter = other.mReferenceCounter;
 			if (mPtr) {
@@ -32,8 +36,12 @@ namespace Cry {
 			if (!mReferenceCounter)
 				return;
 			(*mReferenceCounter)--;
+#ifdef DEBUG_SCOPE
+			std::cout << __PRETTY_FUNCTION__ << " Reference count at: " << *mReferenceCounter << " at " << std::stacktrace::current()[1].source_file() << ":" << std::stacktrace::current()[1].source_line() << "\n";
+#endif
 			if (*mReferenceCounter <= 0) {
 				delete mReferenceCounter;
+				mReferenceCounter = nullptr;
 			}
 		}
 
@@ -63,8 +71,12 @@ namespace Cry {
 
 			if (mPtr && mReferenceCounter) {
 				(*mReferenceCounter)--;
+#ifdef DEBUG_SCOPE
+				std::cout << __PRETTY_FUNCTION__ << " Reference count at: " << *mReferenceCounter << " at " << std::stacktrace::current()[1].source_file() << ":" << std::stacktrace::current()[1].source_line() << "\n";
+#endif
 				if (*mReferenceCounter == 0) {
 					delete mReferenceCounter;
+					mReferenceCounter = nullptr;
 				}
 			}
 

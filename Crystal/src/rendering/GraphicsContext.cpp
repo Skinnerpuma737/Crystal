@@ -30,10 +30,10 @@ void GraphicsContext::Init() {
 }
 
 void GraphicsContext::Release() {
-	if (sGraphicsContextPtr.GetReferenceCount()) {
+	if (sGraphicsContextPtr.GetReferenceCount() > 1) {
 		Logger::LogWarning("GraphicsContext was released but sGraphicsContextPtr still has references");
 	}
-	if (mGpuDevicePtr.GetReferenceCount()) {
+	if (mGpuDevicePtr.GetReferenceCount() > 1) {
 		Logger::LogWarning("GraphicsContext was released but mGpuDevicePtr still has references");
 	}
 	SDL_WaitForGPUIdle(mGpuDevicePtr);

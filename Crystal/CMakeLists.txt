@@ -5,8 +5,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_BINARY_DIR ${PROJECT_SOURCE_DIR}/out)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-set(SDL_STATIC on)
-
+set(SDL_STATIC ON)
+set(SDL3IMAGE_INSTALL OFF)
+set(BUILD_SHARED_LIBS OFF)
 include_directories(${PROJECT_SOURCE_DIR}/include)
 
 include(FetchContent)
@@ -15,6 +16,12 @@ FetchContent_Declare(
 	SDL3
 	GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
 	GIT_TAG release-3.4.16
+)
+
+FetchContent_Declare(
+	SDL3_image
+	GIT_REPOSITORY https://github.com/libsdl-org/SDL_image.git
+	GIT_TAG release-3.4.6
 )
 
 FetchContent_Declare(
@@ -30,6 +37,7 @@ FetchContent_Declare(
 )
 
 FetchContent_MakeAvailable(SDL3)
+FetchContent_MakeAvailable(SDL3_image)
 FetchContent_MakeAvailable(glm)
 FetchContent_MakeAvailable(entt)
 
@@ -40,12 +48,17 @@ set(HEADERS
 	"include/generic/RefCounter.hpp"
 	"include/generic/SubAllocator.hpp"
 	"include/generic/Logger.hpp"
+	"include/generic/Resource.hpp"
+
+	"include/io/Stream.hpp"
 
 	"include/rendering/GraphicsContext.hpp"
 	"include/rendering/RenderPass.hpp"
 	"include/rendering/resources/Buffer.hpp"
 	"include/rendering/resources/Shader.hpp"
 	"include/rendering/resources/GraphicsPipeline.hpp"
+	"include/rendering/resources/Texture.hpp"
+	"include/rendering/resources/Sampler.hpp"
 )
 
 set(SOURCES
@@ -54,11 +67,15 @@ set(SOURCES
 	"src/generic/SubAllocator.cpp"
 	"src/generic/Logger.cpp"
 
+	"src/io/Stream.cpp"
+
 	"src/rendering/GraphicsContext.cpp"
 	"src/rendering/RenderPass.cpp"
 	"src/rendering/resources/Buffer.cpp"
 	"src/rendering/resources/Shader.cpp"
 	"src/rendering/resources/GraphicsPipeline.cpp"
+	"src/rendering/resources/Texture.cpp"
+	"src/rendering/resources/Sampler.cpp"
 )
 
 add_library(Crystal STATIC ${PROJECT_SOURCE_DIR}/${SOURCES} ${PROJECT_SOURCE_DIR}/${HEADERS})
@@ -73,6 +90,7 @@ message(STATUS "CRYSTAL: ${COMPILE_OPTS}")
 target_link_libraries(Crystal
 	PUBLIC
 	SDL3::SDL3-static
+	SDL3_image::SDL3_image-static
 	glm::glm
 	EnTT::EnTT
 	PRIVATE
@@ -90,6 +108,7 @@ if (DOXYGEN_FOUND)
     set(DOXYGEN_HTML_OUTPUT       ${CMAKE_CURRENT_BINARY_DIR}/docs/html)
     set(DOXYGEN_HTML_DYNAMIC_SECTIONS YES)
     set(DOXYGEN_MARKDOWN_SUPPORT YES)
+	set(DOXYGEN_CREATE_SUBDIRS YES)
 
 	doxygen_add_docs(docs
         ${PROJECT_SOURCE_DIR}/include

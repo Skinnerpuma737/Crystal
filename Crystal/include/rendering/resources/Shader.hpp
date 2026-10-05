@@ -1,6 +1,7 @@
 #pragma once
 #include <SDL3/SDL_gpu.h>
 #include "generic/RefCounter.hpp"
+#include "generic/Resource.hpp"
 #include <cstdint>
 namespace Cry {
 	class GraphicsContext;
@@ -27,10 +28,10 @@ namespace Cry {
 	public:
 		Shader(const ShaderDesc& desc, RefCounter<GraphicsContext> contextPtr = nullptr);
 		virtual ~Shader();
-		RefCounter<SDL_GPUShader> GetShaderPtr() const;
+		Resource<SDL_GPUShader> GetShaderPtr() const;
 	private:
 		RefCounter<GraphicsContext> mGraphicsContextPtr = nullptr;
 		RefCounter<SDL_GPUDevice> mGpuDevicePtr = nullptr;
-		RefCounter<SDL_GPUShader> mShaderPtr = nullptr;
+		Resource<SDL_GPUShader> mShaderPtr = nullptr;
 	};
 }

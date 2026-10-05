@@ -3,6 +3,8 @@
 #include "generic/RefCounter.hpp"
 #include "rendering/resources/GraphicsPipeline.hpp"
 #include "rendering/resources/Buffer.hpp"
+#include "rendering/resources/Sampler.hpp"
+#include "rendering/resources/Texture.hpp"
 namespace Cry {
 	class GraphicsContext;
 
@@ -17,6 +19,8 @@ namespace Cry {
 		void BindPipeline(GraphicsPipeline& pipeline);
 		void BindVertexBuffer(Buffer& buffer, const std::size_t& offset);
 		void BindIndexBuffer(Buffer& buffer, const std::size_t& offset);
+
+		void BindFragmentSampler(Sampler& sampler, Texture& texture);
 
 		void DrawIndexed(const std::uint32_t& indexCount, const std::uint32_t& instanceCount, const std::uint32_t& indexOffset = 0, const std::int32_t& vertexOffset = 0);
 	private:

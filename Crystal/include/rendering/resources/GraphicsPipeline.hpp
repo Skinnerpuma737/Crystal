@@ -2,6 +2,7 @@
 #include <SDL3/SDL_gpu.h>
 #include <vector>
 #include "generic/RefCounter.hpp"
+#include "generic/Resource.hpp"
 #include "rendering/resources/Shader.hpp"
 #include <cstdint>
 namespace Cry {
@@ -12,7 +13,10 @@ namespace Cry {
 		Instance = SDL_GPU_VERTEXINPUTRATE_INSTANCE,
 	};
 
-
+	/**
+	 * @brief
+	 * Describes different data types that can be in a buffer
+	 */
 	enum class BufferLayout {
 		Invalid = SDL_GPU_VERTEXELEMENTFORMAT_INVALID,
 
@@ -60,16 +64,45 @@ namespace Cry {
 	};
 
 
-
+	/**
+	 * @brief
+	 * Describes information required to create a graphics pipeline
+	 */
 	struct PipelineDesc {
+
+		/**
+		 * @brief Fragment shader to bind
+		 */
 		Shader Fragment;
+
+		/**
+		 * @brief Vertex shader to bind
+		 */
 		Shader Vertex;
+
+		/**
+		 * @brief Topology to wrap vertexes with
+		 */
 		SDL_GPUPrimitiveType Topology = SDL_GPUPrimitiveType::SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
+		
+		/**
+		 * @brief Depth buffer description
+		 */
 		SDL_GPUDepthStencilState Depth = {};
 		
+		/**
+		 * @brief Size of each set of data in the buffer
+		 */
 		std::uint32_t Pitch;
+
+		/**
+		 * @brief Is bound buffer a Vertex or Instance buffer
+		 */
 		VertexInputRate InputRate = VertexInputRate::Vertex;
 
+		/**
+		 * layout of data in the buffer
+		 */
 		std::vector<BufferLayout> BufferLayout;
 	};
 	class GraphicsPipeline {
@@ -77,11 +110,11 @@ namespace Cry {
 		GraphicsPipeline(const PipelineDesc& desc, RefCounter<GraphicsContext> contextPtr = nullptr);
 		virtual ~GraphicsPipeline();
 
-		RefCounter<SDL_GPUGraphicsPipeline> GetPipelinePtr() const;
+		Resource<SDL_GPUGraphicsPipeline> GetPipelinePtr() const;
 	private:
 		std::uint32_t GetOffsetValue(BufferLayout layout);
 		RefCounter<GraphicsContext> mGraphicsContextPtr = nullptr;
 		RefCounter<SDL_GPUDevice> mGpuDevicePtr = nullptr;
-		RefCounter<SDL_GPUGraphicsPipeline> mPipelinePtr = nullptr;
+		Resource<SDL_GPUGraphicsPipeline> mPipelinePtr = nullptr;
 	};
 }

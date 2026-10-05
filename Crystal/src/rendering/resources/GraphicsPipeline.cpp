@@ -81,25 +81,29 @@ GraphicsPipeline::GraphicsPipeline(const PipelineDesc& desc, RefCounter<Graphics
 		}
 	};
 
-	mPipelinePtr = RefCounter<SDL_GPUGraphicsPipeline>(SDL_CreateGPUGraphicsPipeline(mGpuDevicePtr, &info));
+	mPipelinePtr = Resource<SDL_GPUGraphicsPipeline>(SDL_CreateGPUGraphicsPipeline(mGpuDevicePtr, &info), [device = mGpuDevicePtr](RefCounter<SDL_GPUGraphicsPipeline> type) mutable {
+			Logger::Log("Deallocating pipeline");
+			SDL_WaitForGPUIdle(device);
+			SDL_ReleaseGPUGraphicsPipeline(device, type);
+			});
 }
 
 
 GraphicsPipeline::~GraphicsPipeline() {
-	if (!mPipelinePtr || mPipelinePtr.GetReferenceCount() > 1)
+/*	if (!mPipelinePtr || mPipelinePtr.GetReferenceCount() > 1)
 		return;
 
 	Logger::Log("Deallocating pipeline");
 	SDL_WaitForGPUIdle(mGpuDevicePtr);
-	SDL_ReleaseGPUGraphicsPipeline(mGpuDevicePtr, mPipelinePtr);
+	SDL_ReleaseGPUGraphicsPipeline(mGpuDevicePtr, mPipelinePtr);*/
 }
 
-RefCounter<SDL_GPUGraphicsPipeline> GraphicsPipeline::GetPipelinePtr() const {
+Resource<SDL_GPUGraphicsPipeline> GraphicsPipeline::GetPipelinePtr() const {
 	return mPipelinePtr;
 }
 
 std::uint32_t Cry::GraphicsPipeline::GetOffsetValue(BufferLayout layout) {
-	std::uint32_t offsets[] = {
+	constexpr std::uint32_t offsets[] = {
 		0,
 		sizeof(std::int32_t),
 		sizeof(std::int32_t) * 2,

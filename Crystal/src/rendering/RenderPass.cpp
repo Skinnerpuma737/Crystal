@@ -1,4 +1,5 @@
 #include "rendering/RenderPass.hpp"
+#include "SDL3/SDL_gpu.h"
 #include "rendering/GraphicsContext.hpp"
 #include "generic/Logger.hpp"
 using namespace Cry;
@@ -71,6 +72,17 @@ void RenderPass::BindIndexBuffer(Buffer& buffer, const std::size_t& offset) {
 	};
 
 	SDL_BindGPUIndexBuffer(sRenderPassPtr, bufferBindings, SDL_GPU_INDEXELEMENTSIZE_32BIT);
+}
+
+void RenderPass::BindFragmentSampler(Sampler& sampler, Texture& texture) {
+	SDL_GPUTextureSamplerBinding bindings[1] = {
+		{ 
+			.texture = texture.GetTexturePtr(),
+			.sampler = sampler.GetSamplerPtr(),
+		},
+	};
+
+	SDL_BindGPUFragmentSamplers(sRenderPassPtr, 0, bindings, 1);
 }
 
 void Cry::RenderPass::DrawIndexed(const std::uint32_t& indexCount, const std::uint32_t& instanceCount, const std::uint32_t& indexOffset, const std::int32_t& vertexOffset) {

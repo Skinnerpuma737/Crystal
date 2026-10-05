@@ -3,6 +3,7 @@
 #include <SDL3/SDL_stdinc.h>
 #include <SDL3/SDL_error.h>
 
+#include "generic/RefCounter.hpp"
 #include "rendering/GraphicsContext.hpp"
 #include "generic/Logger.hpp"
 
@@ -20,7 +21,11 @@ Buffer::Buffer(const std::uint32_t& size, BufferType type, RefCounter<GraphicsCo
 		.size = size,
 	};
 
-	mBufferPtr = RefCounter<SDL_GPUBuffer>(SDL_CreateGPUBuffer(mGpuDevicePtr, &info));
+	mBufferPtr = Resource<SDL_GPUBuffer>(SDL_CreateGPUBuffer(mGpuDevicePtr, &info), [device = mGpuDevicePtr](RefCounter<SDL_GPUBuffer> type) mutable {
+		Logger::Log("Deallocating Buffer");
+		SDL_WaitForGPUIdle(device);
+		SDL_ReleaseGPUBuffer(device, type);	
+			});
 	if (!mBufferPtr)
 		Logger::LogError(SDL_GetError());
 
@@ -28,15 +33,10 @@ Buffer::Buffer(const std::uint32_t& size, BufferType type, RefCounter<GraphicsCo
 }
 
 Buffer::~Buffer() {
-	if (!mBufferPtr || mBufferPtr.GetReferenceCount() > 1)
-		return;
 
-	Logger::Log("Deallocating Buffer");
-	SDL_WaitForGPUIdle(mGpuDevicePtr);
-	SDL_ReleaseGPUBuffer(mGpuDevicePtr, mBufferPtr);
 }
 
-RefCounter<SDL_GPUBuffer> Buffer::GetBufferPtr() {
+Resource<SDL_GPUBuffer> Buffer::GetBufferPtr() {
 	return mBufferPtr;
 }
 
