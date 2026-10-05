@@ -28,26 +28,17 @@ public:
 		test = new Cry::RenderPass();
 		vertexBuffer = new Cry::Buffer(sizeof(Vertex) * 4, Cry::BufferType::Vertex);
 		indexBuffer = new Cry::Buffer(sizeof(std::uint32_t) * 6, Cry::BufferType::Index);
-		void* buffer;
-		std::size_t bytes;
-		buffer = SDL_LoadFile("verth.spv", &bytes);
 
-		vShader = new Cry::Shader({
-				.Code = static_cast<std::uint8_t*>(buffer),	
-				.CodeSize = bytes,
+		Cry::Stream stream = Cry::Stream("verth.spv", Cry::Stream::Mode::Read);
+		vShader = new Cry::Shader(stream,{
 				.Type = Cry::ShaderType::Vertex,
-				.SamplerCount = 0,	
 				});
-		SDL_free(buffer);
-		buffer = SDL_LoadFile("fragh.spv", &bytes);
-			
-		fShader = new Cry::Shader({
-				.Code = static_cast<std::uint8_t*>(buffer),	
-				.CodeSize = bytes,
+		
+		stream = Cry::Stream("fragh.spv", Cry::Stream::Mode::Read);
+		fShader = new Cry::Shader(stream, {
 				.Type = Cry::ShaderType::Fragment,
 				.SamplerCount = 1,
 				});
-		SDL_free(buffer);
 
 		Cry::PipelineDesc pipelineDesc = {
 			.Fragment = *fShader,
@@ -88,10 +79,9 @@ public:
 		vertexBuffer->CopyData(&verts, sizeof(Vertex) * 4);
 		indexBuffer->CopyData(&tris, sizeof(std::uint32_t) * 6);
 		
-		Cry::Stream stream = Cry::Stream("./circle.png",Cry::Stream::Mode::Read);
-		texture = new Cry::Texture(stream, "circle");
-		Cry::SamplerDesc desc = {};
-		sampler = new Cry::Sampler(desc);
+		stream = Cry::Stream("./slughug.png",Cry::Stream::Mode::Read);
+		texture = new Cry::Texture(stream, "slughug");
+		sampler = new Cry::Sampler({});
 	}
 	void Render() override {
 		test->Begin();

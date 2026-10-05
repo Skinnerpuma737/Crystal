@@ -44,6 +44,7 @@ namespace Cry {
 
 		std::int64_t Seek(const std::int64_t& offset, const Whence& whence = Whence::Start);
 		std::int64_t GetOffset();
+		std::int64_t GetSize();
 		Status GetStatus();
 		
 

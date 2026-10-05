@@ -2,19 +2,22 @@
 #include "SDL3/SDL_gpu.h"
 #include "generic/Logger.hpp"
 #include "rendering/GraphicsContext.hpp"
+#include <cstdint>
 
 using namespace Cry;
 
-Shader::Shader(const ShaderDesc& desc, RefCounter<GraphicsContext> context) {
+Shader::Shader(Stream& stream, const ShaderDesc& desc, RefCounter<GraphicsContext> context) {
 	mGraphicsContextPtr = context;
 	if (!mGraphicsContextPtr)
 		mGraphicsContextPtr = GraphicsContext::GetGraphicsContextPtr();
 
 	mGpuDevicePtr = mGraphicsContextPtr->GetGpuDevicePtr();
 	
+	std::uint8_t* code = new std::uint8_t[stream.GetSize()];
+	stream.Read(code, stream.GetSize());
 	SDL_GPUShaderCreateInfo shaderCI = {
-		.code_size = desc.CodeSize,
-		.code = desc.Code,
+		.code_size = static_cast<std::uint32_t>(stream.GetSize()),
+		.code = static_cast<std::uint8_t*>(code),
 		.entrypoint = desc.EntryPoint,
 		.format = desc.Format,
 		.stage = static_cast<SDL_GPUShaderStage>(desc.Type),
@@ -29,6 +32,8 @@ Shader::Shader(const ShaderDesc& desc, RefCounter<GraphicsContext> context) {
 		SDL_WaitForGPUIdle(device);
 		SDL_ReleaseGPUShader(device, type);
 			});
+
+	delete[] code;
 }
 Shader::~Shader() {
 	

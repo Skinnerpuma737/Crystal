@@ -41,7 +41,7 @@ namespace Cry {
 
 	class Sampler {
 	public:
-		Sampler(SamplerDesc& desc);
+		Sampler(const SamplerDesc& desc);
 
 		Resource<SDL_GPUSampler> GetSamplerPtr();
 	private:

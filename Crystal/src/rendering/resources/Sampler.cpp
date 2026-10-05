@@ -7,7 +7,7 @@
 
 using namespace Cry;
 
-Sampler::Sampler(SamplerDesc& desc) {
+Sampler::Sampler(const SamplerDesc& desc) {
 	RefCounter<SDL_GPUDevice> gpuDevice = GraphicsContext::GetGraphicsContextPtr()->GetGpuDevicePtr();
 
 	SDL_GPUSamplerCreateInfo samplerCI{

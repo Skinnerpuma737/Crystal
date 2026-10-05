@@ -58,6 +58,10 @@ std::int64_t Stream::GetOffset() {
 	return SDL_TellIO(mIOStreamPtr);
 }
 
+std::int64_t Stream::GetSize() {
+	return SDL_GetIOSize(mIOStreamPtr);
+}
+
 
 Stream::Status Stream::GetStatus() {
 	return static_cast<Status>(SDL_GetIOStatus(mIOStreamPtr));

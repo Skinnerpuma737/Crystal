@@ -2,6 +2,7 @@
 #include <SDL3/SDL_gpu.h>
 #include "generic/RefCounter.hpp"
 #include "generic/Resource.hpp"
+#include "io/Stream.hpp"
 #include <cstdint>
 namespace Cry {
 	class GraphicsContext;
@@ -12,8 +13,8 @@ namespace Cry {
 	};
 
 	struct ShaderDesc {
-		const std::uint8_t* Code;
-		std::size_t CodeSize;
+		//const std::uint8_t* Code;
+		//std::size_t CodeSize;
 		ShaderType Type;
 		std::uint32_t SamplerCount = 0;
 		std::uint32_t StorageTextureCount = 0;
@@ -26,7 +27,7 @@ namespace Cry {
 
 	class Shader {
 	public:
-		Shader(const ShaderDesc& desc, RefCounter<GraphicsContext> contextPtr = nullptr);
+		Shader(Stream& stream, const ShaderDesc& desc, RefCounter<GraphicsContext> contextPtr = nullptr);
 		virtual ~Shader();
 		Resource<SDL_GPUShader> GetShaderPtr() const;
 	private:

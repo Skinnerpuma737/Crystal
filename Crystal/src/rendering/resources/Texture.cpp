@@ -19,8 +19,8 @@ Texture::Texture(Stream& image, const std::string& name) {
 
 	SDL_Surface* surface = IMG_Load_IO(image.GetStreamPtr(), false);
 	
-	if (surface->format != SDL_PIXELFORMAT_RGBA8888) {
-		SDL_Surface* conSurface = SDL_ConvertSurface(surface, SDL_PIXELFORMAT_RGBA8888);
+	if (surface->format != SDL_PIXELFORMAT_ABGR8888) {
+		SDL_Surface* conSurface = SDL_ConvertSurface(surface, SDL_PIXELFORMAT_ABGR8888);
 		SDL_DestroySurface(surface);
 		surface = conSurface;
 	}
