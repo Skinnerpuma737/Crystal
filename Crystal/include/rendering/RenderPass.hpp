@@ -5,9 +5,9 @@
 #include "rendering/resources/Buffer.hpp"
 #include "rendering/resources/Sampler.hpp"
 #include "rendering/resources/Texture.hpp"
+
 namespace Cry {
 	class GraphicsContext;
-
 	class RenderPass {
 	public:
 		RenderPass(RefCounter<GraphicsContext> contextPtr = nullptr);
@@ -21,6 +21,8 @@ namespace Cry {
 		void BindIndexBuffer(Buffer& buffer, const std::size_t& offset);
 
 		void BindFragmentSampler(Sampler& sampler, Texture& texture);
+		void BindStorageBuffer(const ShaderType& type, Buffer& buffer, const std::uint32_t& slot = 0);
+
 
 		void DrawIndexed(const std::uint32_t& indexCount, const std::uint32_t& instanceCount, const std::uint32_t& indexOffset = 0, const std::int32_t& vertexOffset = 0);
 	private:

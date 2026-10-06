@@ -89,11 +89,6 @@ namespace Cry {
 		 * @brief Depth buffer description
 		 */
 		SDL_GPUDepthStencilState Depth = {};
-		
-		/**
-		 * @brief Size of each set of data in the buffer
-		 */
-		std::uint32_t Pitch;
 
 		/**
 		 * @brief Is bound buffer a Vertex or Instance buffer

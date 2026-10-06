@@ -85,6 +85,21 @@ void RenderPass::BindFragmentSampler(Sampler& sampler, Texture& texture) {
 	SDL_BindGPUFragmentSamplers(sRenderPassPtr, 0, bindings, 1);
 }
 
-void Cry::RenderPass::DrawIndexed(const std::uint32_t& indexCount, const std::uint32_t& instanceCount, const std::uint32_t& indexOffset, const std::int32_t& vertexOffset) {
+void RenderPass::BindStorageBuffer(const ShaderType& type, Buffer& buffer, const std::uint32_t& slot) {
+	SDL_GPUBuffer* buffers[]{
+		buffer.GetBufferPtr(),
+	};
+	
+	switch (type) {
+	case ShaderType::Vertex:
+		SDL_BindGPUVertexStorageBuffers(sRenderPassPtr, slot, buffers, 1);
+		break;
+	case ShaderType::Fragment:
+		SDL_BindGPUFragmentStorageBuffers(sRenderPassPtr, slot, buffers, 1);
+		break;
+	}
+}
+
+void RenderPass::DrawIndexed(const std::uint32_t& indexCount, const std::uint32_t& instanceCount, const std::uint32_t& indexOffset, const std::int32_t& vertexOffset) {
 	SDL_DrawGPUIndexedPrimitives(sRenderPassPtr, indexCount, instanceCount, indexOffset, vertexOffset, 0);
 }

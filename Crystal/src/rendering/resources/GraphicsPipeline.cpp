@@ -13,18 +13,9 @@ GraphicsPipeline::GraphicsPipeline(const PipelineDesc& desc, RefCounter<Graphics
 
 	mGpuDevicePtr = mGraphicsContextPtr->GetGpuDevicePtr();
 
-	SDL_GPUVertexBufferDescription bufferDescs[1] = {
-		{
-			.slot = 0,
-			.pitch = desc.Pitch,
-			.input_rate = static_cast<SDL_GPUVertexInputRate>(desc.InputRate),
-			.instance_step_rate = 0,
-		}
-	};
-	
+
 	std::vector<SDL_GPUVertexAttribute> attributes;
 	attributes.reserve(desc.BufferLayout.size());
-
 
 	std::uint32_t location = 0;
 	std::uint32_t offset = 0;
@@ -39,22 +30,25 @@ GraphicsPipeline::GraphicsPipeline(const PipelineDesc& desc, RefCounter<Graphics
 		offset += GetOffsetValue(l);
 	}
 
-	/*SDL_GPUVertexAttribute attributes[2] = {
+	SDL_GPUVertexBufferDescription bufferDescs[1] = {
 		{
-			.location = 0,
-			.buffer_slot = 0,
-			.format = SDL_GPU_VERTEXELEMENTFORMAT_FLOAT3,
-			.offset = 0
-		},
-		{
-			.location = 1,
-			.buffer_slot = 0,
-			.format = SDL_GPU_VERTEXELEMENTFORMAT_FLOAT4,
-			.offset = sizeof(float) * 3
+			.slot = 0,
+			.pitch = offset,
+			.input_rate = static_cast<SDL_GPUVertexInputRate>(desc.InputRate),
+			.instance_step_rate = 0,
 		}
-	};*/
+	};
 
 	SDL_GPUColorTargetDescription colorDescs[1] = {};
+	colorDescs[0].blend_state = {
+		.src_color_blendfactor = SDL_GPU_BLENDFACTOR_SRC_ALPHA,
+		.dst_color_blendfactor = SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA,
+		.color_blend_op = SDL_GPU_BLENDOP_ADD,
+		.src_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE,
+		.dst_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA,
+		.alpha_blend_op = SDL_GPU_BLENDOP_ADD,
+		.enable_blend = true,
+	};
 	colorDescs[0].format = mGraphicsContextPtr->GetSwapchainFormat();
 
 	SDL_GPUGraphicsPipelineCreateInfo info{
@@ -90,12 +84,7 @@ GraphicsPipeline::GraphicsPipeline(const PipelineDesc& desc, RefCounter<Graphics
 
 
 GraphicsPipeline::~GraphicsPipeline() {
-/*	if (!mPipelinePtr || mPipelinePtr.GetReferenceCount() > 1)
-		return;
 
-	Logger::Log("Deallocating pipeline");
-	SDL_WaitForGPUIdle(mGpuDevicePtr);
-	SDL_ReleaseGPUGraphicsPipeline(mGpuDevicePtr, mPipelinePtr);*/
 }
 
 Resource<SDL_GPUGraphicsPipeline> GraphicsPipeline::GetPipelinePtr() const {

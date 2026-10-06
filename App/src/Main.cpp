@@ -24,6 +24,7 @@ public:
 	Cry::GraphicsPipeline* pipeline = nullptr;
 	Cry::Texture* texture = nullptr;
 	Cry::Sampler* sampler = nullptr;
+
 	void Start() override {
 		test = new Cry::RenderPass();
 		vertexBuffer = new Cry::Buffer(sizeof(Vertex) * 4, Cry::BufferType::Vertex);
@@ -43,7 +44,6 @@ public:
 		Cry::PipelineDesc pipelineDesc = {
 			.Fragment = *fShader,
 			.Vertex = *vShader,
-			.Pitch = sizeof(Vertex),
 			.BufferLayout = { Cry::BufferLayout::Float3, Cry::BufferLayout::Float2, Cry::BufferLayout::Float4 }
 		};
 
