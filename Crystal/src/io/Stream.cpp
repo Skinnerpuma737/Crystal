@@ -21,7 +21,8 @@ Stream::Stream(const std::filesystem::path& path, const Mode& mode, const bool& 
 	if (binary)
 		modeStr += "b";
 	
-	mIOStreamPtr = SDL_IOFromFile(path.c_str(), modeStr.c_str());
+	std::string pathString = path.string();
+	mIOStreamPtr = SDL_IOFromFile(pathString.c_str(), modeStr.c_str());
 	mStreamMode = mode;
 }
 

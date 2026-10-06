@@ -5,12 +5,38 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_BINARY_DIR ${PROJECT_SOURCE_DIR}/out)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-set(SDL_STATIC ON)
-set(SDL3IMAGE_INSTALL OFF)
-set(BUILD_SHARED_LIBS OFF)
+
 include_directories(${PROJECT_SOURCE_DIR}/include)
 
+set(CRYSTAL_STATIC ON)
+
+if (${CRYSTAL_STATIC})
+	set(SDL_STATIC ON)
+	set(SDL3IMAGE_INSTALL OFF)
+	set(BUILD_SHARED_LIBS OFF)
+endif(${CRYSTAL_STATIC})
+
 include(FetchContent)
+
+if (MSVC)
+	FetchContent_Declare(
+		nasmpackage
+		URL https://www.nasm.us/pub/nasm/releasebuilds/3.02/win64/nasm-3.02-win64.zip
+	)
+	FetchContent_MakeAvailable(nasmpackage)
+	set(ENV{ASM_NASM} ${nasmpackage_SOURCE_DIR}/nasm.exe)
+	set(ENV{NASM_PATH} ${nasmpackage_SOURCE_DIR})
+	set(ASM_NASM_COMPILER ${nasmpackage_SOURCE_DIR}/nasm.exe)
+	find_package(Perl)
+	if (NOT PERL_FOUND)
+		FetchContent_Declare(
+			perlpackage
+			URL https://github.com/StrawberryPerl/Perl-Dist-Strawberry/releases/download/SP_54231_64bit/strawberry-perl-5.42.3.1-64bit-portable.zip
+		)
+		FetchContent_MakeAvailable(perlpackage)
+		set(PERL_EXECUTABLE ${perlpackage_SOURCE_DIR}/perl/bin/perl.exe)
+	endif(NOT PERL_FOUND)
+endif(MSVC)
 
 FetchContent_Declare(
 	SDL3
@@ -86,11 +112,23 @@ if (NOT MSVC)
 	message(STATUS "CRYSTAL: HIT")
 	set(COMPILE_OPTS stdc++exp)
 endif (NOT MSVC)
+
+if (${CRYSTAL_STATIC})
+	set(SDL_LIBS 
+		SDL3::SDL3-static
+		SDL3_image::SDL3_image-static
+	)
+else()
+	set(SDL_LIBS 
+		SDL3::SDL3
+		SDL3_image::SDL3_image
+	)
+endif(${CRYSTAL_STATIC})
+
 message(STATUS "CRYSTAL: ${COMPILE_OPTS}")
 target_link_libraries(Crystal
 	PUBLIC
-	SDL3::SDL3-static
-	SDL3_image::SDL3_image-static
+	${SDL_LIBS}
 	glm::glm
 	EnTT::EnTT
 	PRIVATE
