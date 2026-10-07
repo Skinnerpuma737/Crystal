@@ -6,6 +6,9 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_BINARY_DIR ${PROJECT_SOURCE_DIR}/out)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+#SET (CMAKE_C_COMPILER "m:/clang/bin/clang.exe" CACHE STRING "C compiler" FORCE)
+#SET (CMAKE_CXX_COMPILER "m:/clang/bin/clang++.exe" CACHE STRING "C++ compiler" FORCE)
+
 include_directories(${PROJECT_SOURCE_DIR}/include)
 
 set(CRYSTAL_STATIC ON)
@@ -59,7 +62,7 @@ FetchContent_Declare(
 FetchContent_Declare(
 	EnTT
 	GIT_REPOSITORY https://github.com/skypjack/entt.git
-	GIT_TAG v4.0.0
+	GIT_TAG v3.16.0
 )
 
 FetchContent_MakeAvailable(SDL3)
@@ -85,6 +88,9 @@ set(HEADERS
 	"include/rendering/resources/GraphicsPipeline.hpp"
 	"include/rendering/resources/Texture.hpp"
 	"include/rendering/resources/Sampler.hpp"
+
+	"include/entities/Entity.hpp"
+	"include/entities/EntityHandler.hpp"
 )
 
 set(SOURCES
@@ -102,6 +108,8 @@ set(SOURCES
 	"src/rendering/resources/GraphicsPipeline.cpp"
 	"src/rendering/resources/Texture.cpp"
 	"src/rendering/resources/Sampler.cpp"
+
+	"src/entities/EntityHandler.cpp"
 )
 
 add_library(Crystal STATIC ${PROJECT_SOURCE_DIR}/${SOURCES} ${PROJECT_SOURCE_DIR}/${HEADERS})
