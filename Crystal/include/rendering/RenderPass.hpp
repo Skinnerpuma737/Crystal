@@ -22,7 +22,12 @@ namespace Cry {
 
 		void BindFragmentSampler(Sampler& sampler, Texture& texture);
 		void BindStorageBuffer(const ShaderType& type, Buffer& buffer, const std::uint32_t& slot = 0);
+		void BindUniformData(const ShaderType& type, const void* data, const std::uint32_t& size, const std::uint32_t& slot = 0);
 
+		template<typename T>
+		inline void BindUniformData(const ShaderType& type, const T* data, const std::uint32_t& slot = 0) {
+			BindUniformData(type, static_cast<const void*>(data), sizeof(T), slot);
+		}
 
 		void DrawIndexed(const std::uint32_t& indexCount, const std::uint32_t& instanceCount, const std::uint32_t& indexOffset = 0, const std::int32_t& vertexOffset = 0);
 	private:

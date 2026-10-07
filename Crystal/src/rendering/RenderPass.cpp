@@ -100,6 +100,17 @@ void RenderPass::BindStorageBuffer(const ShaderType& type, Buffer& buffer, const
 	}
 }
 
+void RenderPass::BindUniformData(const ShaderType &type, const void *data, const std::uint32_t &size, const std::uint32_t &slot) {
+	switch (type) {
+	case ShaderType::Vertex:
+		SDL_PushGPUVertexUniformData(mCommandBufferPtr, slot, data, size);
+		break;
+	case ShaderType::Fragment:
+		SDL_PushGPUFragmentUniformData(mCommandBufferPtr, slot, data, size);
+		break;
+	}
+}
+
 void RenderPass::DrawIndexed(const std::uint32_t& indexCount, const std::uint32_t& instanceCount, const std::uint32_t& indexOffset, const std::int32_t& vertexOffset) {
 	SDL_DrawGPUIndexedPrimitives(sRenderPassPtr, indexCount, instanceCount, indexOffset, vertexOffset, 0);
 }
