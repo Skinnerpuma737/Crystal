@@ -72,9 +72,12 @@ Texture::Texture(Stream& image, const std::string& name) {
 
 	SDL_UploadToGPUTexture(copyPass, &textureTransferInfo, &textureRegion, false);
 	SDL_EndGPUCopyPass(copyPass);
-	SDL_SubmitGPUCommandBuffer(commandBuffer);
+	SDL_GPUFence* fence[] = { SDL_SubmitGPUCommandBufferAndAcquireFence(commandBuffer)};
 
+	SDL_WaitForGPUFences(mGpuDevicePtr, true, fence, 1);
+	SDL_ReleaseGPUFence(mGpuDevicePtr, fence[0]);
 	SDL_ReleaseGPUTransferBuffer(mGpuDevicePtr, buffer);	
+
 }
 
 Texture::~Texture() {

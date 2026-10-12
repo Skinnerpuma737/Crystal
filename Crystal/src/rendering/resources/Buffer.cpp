@@ -51,7 +51,7 @@ void Buffer::CopyData(void* data, const std::uint32_t& size, const std::uint32_t
 	void* mappedBuffer = SDL_MapGPUTransferBuffer(mGpuDevicePtr, buffer, false);
 	SDL_memcpy(mappedBuffer, data, size);
 	SDL_UnmapGPUTransferBuffer(mGpuDevicePtr, buffer);
-
+	
 	SDL_GPUCommandBuffer* commandBuffer = mGraphicsContextPtr->GetCommandBuffer();
 	SDL_GPUCopyPass* copyPass = SDL_BeginGPUCopyPass(commandBuffer);
 
@@ -68,7 +68,10 @@ void Buffer::CopyData(void* data, const std::uint32_t& size, const std::uint32_t
 
 	SDL_UploadToGPUBuffer(copyPass, &location, &region, cycle);
 	SDL_EndGPUCopyPass(copyPass);
-	SDL_SubmitGPUCommandBuffer(commandBuffer);
+	SDL_GPUFence* fence[] = { SDL_SubmitGPUCommandBufferAndAcquireFence(commandBuffer) };
+
+	SDL_WaitForGPUFences(mGpuDevicePtr, true, fence, 1u);
+	SDL_ReleaseGPUFence(mGpuDevicePtr, fence[0]);
 
 	SDL_ReleaseGPUTransferBuffer(mGpuDevicePtr, buffer);
 }

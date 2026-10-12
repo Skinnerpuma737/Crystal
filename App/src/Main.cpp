@@ -1,5 +1,7 @@
 #include "Application.hpp"
 #include "EntryPoint.hpp"
+#include "glm/ext/matrix_clip_space.hpp"
+#include "glm/ext/matrix_transform.hpp"
 #include "io/Stream.hpp"
 #include "rendering/RenderPass.hpp"
 #include "rendering/resources/Buffer.hpp"
@@ -8,14 +10,21 @@
 #include "rendering/resources/GraphicsPipeline.hpp"
 #include "rendering/resources/Texture.hpp"
 #include "glm/glm.hpp"
+#include "glm/ext.hpp"
 struct Vertex {
 	glm::vec3 Position;
 	glm::vec2 UV;
 	glm::vec4 Color;
 };
 
+struct FrameData {
+	glm::mat4x4 projection;
+	glm::mat4x4 view;
+};
+
 class Main : public Cry::Application {
 public:
+	FrameData frame;
 	Cry::RenderPass* test = nullptr;
 	Cry::Buffer* vertexBuffer = nullptr;
 	Cry::Buffer* indexBuffer = nullptr;
@@ -33,6 +42,7 @@ public:
 		Cry::Stream stream = Cry::Stream("verth.spv", Cry::Stream::Mode::Read);
 		vShader = new Cry::Shader(stream,{
 				.Type = Cry::ShaderType::Vertex,
+				.UniformBufferCount = 1,
 				});
 		
 		stream = Cry::Stream("fragh.spv", Cry::Stream::Mode::Read);
@@ -82,6 +92,11 @@ public:
 		stream = Cry::Stream("./slughug.png",Cry::Stream::Mode::Read);
 		texture = new Cry::Texture(stream, "slughug");
 		sampler = new Cry::Sampler({});
+		//glm::translate(glm::vec3(0,0,0));
+		frame = {
+			.projection = glm::orthoLH(-1.78f, 1.78f, -1.0f, 1.0f, 0.01f, 1000.0f),
+			.view = glm::inverse(glm::translate(glm::mat4x4(1.0f),glm::vec3(0.0f,0.0f,-1.0f))),
+		};
 	}
 	void Render() override {
 		test->Begin();
@@ -89,6 +104,7 @@ public:
 		test->BindVertexBuffer(*vertexBuffer, 0);
 		test->BindIndexBuffer(*indexBuffer, 0);
 		test->BindFragmentSampler(*sampler, *texture);
+		test->BindUniformData(Cry::ShaderType::Vertex, &frame);
 		test->DrawIndexed(6, 1);
 		test->End();
 	}

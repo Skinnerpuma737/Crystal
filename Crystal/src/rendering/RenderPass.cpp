@@ -85,7 +85,7 @@ void RenderPass::BindFragmentSampler(Sampler& sampler, Texture& texture) {
 	SDL_BindGPUFragmentSamplers(sRenderPassPtr, 0, bindings, 1);
 }
 
-void RenderPass::BindStorageBuffer(const ShaderType& type, Buffer& buffer, const std::uint32_t& slot) {
+void RenderPass::BindUniformBuffer(const ShaderType& type, Buffer& buffer, const std::uint32_t& slot) {
 	SDL_GPUBuffer* buffers[]{
 		buffer.GetBufferPtr(),
 	};

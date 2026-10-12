@@ -110,6 +110,7 @@ set(SOURCES
 	"src/rendering/resources/Sampler.cpp"
 
 	"src/entities/EntityHandler.cpp"
+	"src/entities/Entity.cpp"
 )
 
 add_library(Crystal STATIC ${PROJECT_SOURCE_DIR}/${SOURCES} ${PROJECT_SOURCE_DIR}/${HEADERS})

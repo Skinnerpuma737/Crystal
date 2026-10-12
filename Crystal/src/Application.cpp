@@ -1,4 +1,5 @@
 #include "Application.hpp"
+#include "entities/EntityHandler.hpp"
 #define SDL_MAIN_HANDLED
 #include <SDL3/SDL_main.h>
 #include <SDL3/SDL.h>
@@ -16,13 +17,14 @@ Application::Application() {
 void Application::Run() {
 	bool quit = false;
 	SDL_Event event;
-
+	
+	EntityHandler* ecsHandler = new EntityHandler();
 	GraphicsContext* ctx = new GraphicsContext();
 	ctx->Init();
 
-	Logger::Log("info");
-	Logger::LogWarning("warning");
-	Logger::LogError("error");
+	//Logger::Log("info");
+	//Logger::LogWarning("warning");
+	//Logger::LogError("error");
 
 	Start();
 	while (!quit) {
@@ -39,6 +41,7 @@ void Application::Run() {
 	Exit();
 	Logger::Update();
 	ctx->Release();
+	delete ecsHandler;
 	delete ctx;
 	Logger::Update();
 }

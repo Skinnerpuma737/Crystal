@@ -21,7 +21,7 @@ namespace Cry {
 		void BindIndexBuffer(Buffer& buffer, const std::size_t& offset);
 
 		void BindFragmentSampler(Sampler& sampler, Texture& texture);
-		void BindStorageBuffer(const ShaderType& type, Buffer& buffer, const std::uint32_t& slot = 0);
+		void BindUniformBuffer(const ShaderType& type, Buffer& buffer, const std::uint32_t& slot = 0);
 		void BindUniformData(const ShaderType& type, const void* data, const std::uint32_t& size, const std::uint32_t& slot = 0);
 
 		template<typename T>
