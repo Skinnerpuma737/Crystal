@@ -3,6 +3,8 @@
 #include "io/Stream.hpp"
 #include <cstdint>
 #include <string>
+#include <memory>
+#include <map>
 namespace Cry {
 
 	using AssetType = std::uint32_t;
@@ -10,20 +12,37 @@ namespace Cry {
 
 	class IContentHandler {
 	public:
-		IContentHandler(const AssetType& type);
+		IContentHandler(const AssetType& type, const std::type_info& outputType);
 		virtual ~IContentHandler();	
 		const AssetType& GetAssetType();
+		const std::type_info& GetOutputType();
 
 
 
 		virtual bool HandlerMatchesFiletype(const std::string& ext) = 0;
 		virtual void PackageFile(Stream& input, Stream& output) = 0;
-	private:
 
+		virtual std::shared_ptr<void> LoadAsset(Stream& input) = 0;
+	private:
+		std::type_info mOutputType;
 		AssetType mAssetType;
 	}
 
+	struct Asset {
+		AssetType Type;
+		std::int64_t Offset = 0;
+		std::int64_t Size = 0;
+	};
+
+	struct PackageInfo {
+		std::size_t IndexCount = 0;
+		std::map<std::string, std::size_t> HandleMap;
+	};
+
 	class Content {
+	public:
+
+	private:
 
 	}
 }
