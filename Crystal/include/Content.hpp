@@ -5,6 +5,7 @@
 #include <string>
 #include <memory>
 #include <map>
+#include <vector>
 namespace Cry {
 
 	using AssetType = std::uint32_t;
@@ -35,14 +36,35 @@ namespace Cry {
 	};
 
 	struct PackageInfo {
-		std::size_t IndexCount = 0;
 		std::map<std::string, std::size_t> HandleMap;
+		std::vector<Asset> AssetIndex;
+		std::size_t IndexCount = 0;
+	};
+
+	template<typename T>
+	class AssetHandle {
+	public:
+
+		T& operator *() {
+			return Content::GetAsset<T>(mHandle);
+		}
+	private:
+		std::size_t mHandle;
 	};
 
 	class Content {
 	public:
+		
+		template<typename T>
+		inline static AssetHandle<T> Load(std::string path) {
 
+		}
+
+		template<typename T>
+		inline static T& GetAsset(const std::size_t& handle) {
+
+		}
 	private:
-
+		std::vector<std::unique_ptr<IContentHandler>> mContentHandlers;
 	}
 }

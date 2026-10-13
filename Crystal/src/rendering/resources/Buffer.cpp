@@ -77,7 +77,7 @@ void Buffer::CopyData(void* data, const std::uint32_t& size, const std::uint32_t
 }
 
 std::size_t Buffer::CopyData(void* data, const std::uint32_t& size, const bool& cycle) {
-	std::uint32_t offset = static_cast<std::uint32_t>(mSubAllocatorPtr->GetOffset(static_cast<std::uint32_t>(size)));
+	std::uint32_t offset = static_cast<std::uint32_t>(mSubAllocatorPtr->GetOffset(static_cast<std::size_t>(size)));
 	CopyData(data, size, offset);
 	return offset;
 }
