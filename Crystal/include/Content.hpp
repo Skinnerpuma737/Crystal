@@ -44,7 +44,7 @@ namespace Cry {
 	template<typename T>
 	class AssetHandle {
 	public:
-
+		AssetHandler() = default;
 		T& operator *() {
 			return Content::GetAsset<T>(mHandle);
 		}
@@ -60,11 +60,14 @@ namespace Cry {
 
 		}
 
+		
+	private:
+		friend AssetHandle;
 		template<typename T>
 		inline static T& GetAsset(const std::size_t& handle) {
-
+			
 		}
-	private:
+
 		std::vector<std::unique_ptr<IContentHandler>> mContentHandlers;
 	}
 }
