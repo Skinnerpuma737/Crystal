@@ -1,0 +1,94 @@
+#include "Content.hpp"
+#include <algorithm>
+#include "io/Stream.hpp"
+#include "io/File.hpp"
+
+using namespace Cry;
+
+IContentHandler::IContentHandler(const AssetType& type, const std::type_index& outputType) : mOutputType(outputType) {
+	mAssetType = type;
+}
+
+const AssetType& IContentHandler::GetAssetType() {
+	return mAssetType;
+}
+
+const std::type_index& IContentHandler::GetOutputType() {
+	return mOutputType;
+}
+
+Content* Content::sContentPtr = nullptr;
+
+void Content::CreatePackage(const std::string& path, const std::string& out) {
+	
+	std::vector<FileInfo> knownFiles;
+	std::vector<std::pair<std::string, Asset>> writtenFiles;
+	File::GlobDirectoryRecursive(path, knownFiles);
+
+
+	Stream output = Stream(out, Stream::Mode::Write, true);
+	std::int64_t offset = 0;
+	std::int64_t preOffset = 0;
+	std::int64_t size = 0;
+	AssetType type = 0;
+	for (auto& [fpath, _] : knownFiles) {
+		offset = 0;
+		std::string ext = fpath.extension().string();
+		
+		for (auto& handler : sContentPtr->mContentHandlers) {
+			if (!handler->HandlerMatchesFiletype(ext))
+				continue;
+			Stream input = Stream(fpath.string(), Stream::Mode::Read, true);
+			preOffset = output.GetOffset();
+			handler->PackageFile(input, output);
+			input.Close();
+			offset = output.GetOffset();
+			size = offset - preOffset;
+			type = handler->GetAssetType();
+			break;
+		}
+
+		if (!preOffset) {
+			//failed to find handler
+			continue;
+		}
+
+		Asset asset{
+			.Type = type,
+			.Offset = preOffset,
+			.Size = size,
+		};
+		
+		writtenFiles.push_back({ fpath.string(), asset });
+	}
+	offset = output.GetOffset();
+	
+	for (auto& [file, asset] : writtenFiles) {
+		std::replace(file.begin(), file.end(), '\\', '/');
+		std::size_t length = file.length();
+
+		output.Write<std::size_t>(&length);
+		output.Write(file.c_str(), length);
+		output.Write<Asset>(&asset);
+	}
+
+	std::size_t count = writtenFiles.size();
+	output.Write<std::size_t>(&count);
+	output.Write<std::int64_t>(&offset);
+}
+
+void Content::LoadPackageIndex(const std::string& path) {
+	Stream input = Stream(path, Stream::Mode::Read, true);
+
+	std::size_t indexCount;
+	std::int64_t indexOffset;
+
+	input.Seek(sizeof(std::size_t) + sizeof(std::int64_t), Stream::Whence::End);
+	input.Read<std::size_t>(&indexCount);
+	input.Read<std::int64_t>(&indexOffset);
+
+	input.Seek(indexOffset);
+	
+
+}
+

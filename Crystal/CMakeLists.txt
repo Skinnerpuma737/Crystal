@@ -81,6 +81,7 @@ set(HEADERS
 	"include/generic/Resource.hpp"
 
 	"include/io/Stream.hpp"
+	"include/io/File.hpp"
 
 	"include/rendering/GraphicsContext.hpp"
 	"include/rendering/RenderPass.hpp"
@@ -96,11 +97,13 @@ set(HEADERS
 
 set(SOURCES
 	"src/Application.cpp"
+	"src/Content.cpp"
 
 	"src/generic/SubAllocator.cpp"
 	"src/generic/Logger.cpp"
 
 	"src/io/Stream.cpp"
+	"src/io/File.cpp"
 
 	"src/rendering/GraphicsContext.cpp"
 	"src/rendering/RenderPass.cpp"
