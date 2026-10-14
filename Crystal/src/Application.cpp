@@ -1,5 +1,7 @@
 #include "Application.hpp"
+#include "contentHandlers/TextureHandler.hpp"
 #include "entities/EntityHandler.hpp"
+#include <memory>
 #define SDL_MAIN_HANDLED
 #include <SDL3/SDL_main.h>
 #include <SDL3/SDL.h>
@@ -7,7 +9,7 @@
 
 #include "rendering/GraphicsContext.hpp"
 #include "generic/Logger.hpp"
-
+#include "Content.hpp"
 using namespace Cry;
 
 Application::Application() {
@@ -19,8 +21,11 @@ void Application::Run() {
 	SDL_Event event;
 	
 	EntityHandler* ecsHandler = new EntityHandler();
+	Content* contentHandler = new Content();
 	GraphicsContext* ctx = new GraphicsContext();
 	ctx->Init();
+
+	Content::RegisterContentHandler(std::move(std::make_unique<TextureHandler>()));
 
 	//Logger::Log("info");
 	//Logger::LogWarning("warning");
@@ -40,8 +45,10 @@ void Application::Run() {
 	}
 	Exit();
 	Logger::Update();
+	Content::Release();	
 	ctx->Release();
 	delete ecsHandler;
+	delete contentHandler;
 	delete ctx;
 	Logger::Update();
 }

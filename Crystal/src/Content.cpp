@@ -19,6 +19,20 @@ const std::type_index& IContentHandler::GetOutputType() {
 
 Content* Content::sContentPtr = nullptr;
 
+
+Content::Content() {
+	if (!sContentPtr) {
+		sContentPtr = this;
+		return;
+	}
+	delete this;
+}
+
+Content::~Content() {
+	if (sContentPtr == this)
+		sContentPtr = nullptr;
+}
+
 void Content::CreatePackage(const std::string& path, const std::string& out) {
 	
 	std::vector<FileInfo> knownFiles;
@@ -33,6 +47,7 @@ void Content::CreatePackage(const std::string& path, const std::string& out) {
 	AssetType type = 0;
 	for (auto& [fpath, _] : knownFiles) {
 		offset = 0;
+		preOffset = 0;
 		std::string ext = fpath.extension().string();
 		
 		for (auto& handler : sContentPtr->mContentHandlers) {
@@ -48,7 +63,7 @@ void Content::CreatePackage(const std::string& path, const std::string& out) {
 			break;
 		}
 
-		if (!preOffset) {
+		if (!offset) {
 			//failed to find handler
 			continue;
 		}
@@ -80,15 +95,58 @@ void Content::CreatePackage(const std::string& path, const std::string& out) {
 void Content::LoadPackageIndex(const std::string& path) {
 	Stream input = Stream(path, Stream::Mode::Read, true);
 
-	std::size_t indexCount;
+	std::size_t indexCount; 
 	std::int64_t indexOffset;
 
-	input.Seek(sizeof(std::size_t) + sizeof(std::int64_t), Stream::Whence::End);
+	input.Seek(-sizeof(std::size_t) - sizeof(std::int64_t), Stream::Whence::End);
 	input.Read<std::size_t>(&indexCount);
 	input.Read<std::int64_t>(&indexOffset);
 
 	input.Seek(indexOffset);
 	
+	
+	PackageInfo pendingPackage {
+		.Path = path,
+	};
 
+	std::size_t length = 0;
+	Asset asset{};
+	for (std::size_t i = 0; i < indexCount; i++) {
+		input.Read<std::size_t>(&length);
+
+		char* entry = new char[length+1];
+		input.Read(entry,length);
+		entry[length] = '\0';
+
+		input.Read<Asset>(&asset);
+
+		pendingPackage.HandleMap.emplace(std::string(entry,length), i);
+		pendingPackage.AssetIndex.push_back(asset);
+	}
+
+	sContentPtr->mPackageIndexes.push_back(pendingPackage);
+	sContentPtr->mNameToHandle.push_back({});
 }
 
+void Content::RegisterContentHandler(std::unique_ptr<IContentHandler> handler) {
+	sContentPtr->mContentHandlers.push_back(std::move(handler));
+}
+
+void Content::Release() {
+	sContentPtr->ReleaseInternal();
+}
+
+void Content::ReleaseInternal() {
+	for (auto& asset : mLoadedAssets) {
+		for (auto& handler : mContentHandlers) {
+			if (handler->GetAssetType() != asset.second.Type)
+				continue;
+			if (handler->GetOutputType() != asset.second.OutputType)
+				continue;
+
+			handler->ReleaseAsset(asset.second.LoadedAsset);
+			delete asset.second.ReferenceCounter;	
+			asset.second.ReferenceCounter = nullptr;
+		}
+	}
+}

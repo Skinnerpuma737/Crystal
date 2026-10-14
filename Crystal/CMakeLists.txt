@@ -73,7 +73,9 @@ FetchContent_MakeAvailable(entt)
 set(HEADERS
 	"include/Application.hpp"
 	"include/EntryPoint.hpp"
+	
 	"include/Content.hpp"
+	"include/contentHandlers/TextureHandler.hpp"
 
 	"include/generic/RefCounter.hpp"
 	"include/generic/SubAllocator.hpp"
@@ -97,7 +99,9 @@ set(HEADERS
 
 set(SOURCES
 	"src/Application.cpp"
+	
 	"src/Content.cpp"
+	"src/contentHandlers/TextureHandler.cpp"
 
 	"src/generic/SubAllocator.cpp"
 	"src/generic/Logger.cpp"
