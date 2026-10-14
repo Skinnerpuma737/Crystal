@@ -4,6 +4,7 @@
 
 namespace Cry {
 	class Entity {
+	public:
 		Entity();
 
 		template<typename T, typename... Args>

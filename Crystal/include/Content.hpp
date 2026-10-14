@@ -14,7 +14,7 @@ namespace Cry {
 	class IContentHandler {
 	public:
 		IContentHandler(const AssetType& type, const std::type_info& outputType);
-		virtual ~IContentHandler();	
+		virtual ~IContentHandler();
 		const AssetType& GetAssetType();
 		const std::type_info& GetOutputType();
 
@@ -27,7 +27,7 @@ namespace Cry {
 	private:
 		std::type_info mOutputType;
 		AssetType mAssetType;
-	}
+	};
 
 	struct Asset {
 		AssetType Type;
@@ -42,32 +42,82 @@ namespace Cry {
 	};
 
 	template<typename T>
-	class AssetHandle {
+	class AssetHandle final {
 	public:
-		AssetHandler() = default;
 		T& operator *() {
 			return Content::GetAsset<T>(mHandle);
 		}
+
+		AssetHandle(AssetHandle<T>& other) {
+			mHandle = other.mHandle;
+			mReferenceCounter = other.mReferenceCounter;
+			if (mHandle)
+				(*mReferenceCounter)++;
+		}
+
+		AssetHandle(const AssetHandle<T>& other) {
+			mHandle = other.mHandle;
+			mReferenceCounter = other.mReferenceCounter;
+			if (mHandle)
+				(*mReferenceCounter)++;
+		}
+
+		~AssetHandle() {
+			if (!mReferenceCounter)
+				return;
+			(*mReferenceCounter)--;
+			mReferenceCounter = nullptr;
+		}
+
+		void operator=(AssetHandle<T> rhs) {
+			if (mHandle == rhs.mHandle)
+				return;
+
+			if (mHandle && mReferenceCounter) {
+				(*mReferenceCounter)--;
+				mReferenceCounter = nullptr;
+			}
+
+			mHandle = rhs.mHandle;
+			if (mHandle) {
+				mReferenceCounter = rhs.mReferenceCounter;
+				(*mReferenceCounter)++;
+			}
+		}
+
 	private:
+		friend class Content;
+		AssetHandle(const std::size_t& handle, std::uint32_t* referenceCounter);
+
 		std::size_t mHandle;
+		std::uint32_t* mReferenceCounter;
 	};
 
 	class Content {
 	public:
-		
+
 		template<typename T>
 		inline static AssetHandle<T> Load(std::string path) {
 
 		}
 
-		
+
 	private:
-		friend AssetHandle;
+		template<typename T>
+		friend class AssetHandle;
+
 		template<typename T>
 		inline static T& GetAsset(const std::size_t& handle) {
-			
+
 		}
 
+		struct LoadedAssetInfo {
+			std::type_info OutputType;
+			std::uint32_t* ReferenceCounter;
+			std::shared_ptr<void> LoadedAsset;
+		};
+
+		std::map<std::size_t, LoadedAssetInfo> mLoadedAssets;
 		std::vector<std::unique_ptr<IContentHandler>> mContentHandlers;
-	}
+	};
 }

@@ -11,6 +11,7 @@
 #include "rendering/resources/Texture.hpp"
 #include "glm/glm.hpp"
 #include "glm/ext.hpp"
+#include "entities/Entity.hpp"
 struct Vertex {
 	glm::vec3 Position;
 	glm::vec2 UV;
@@ -35,6 +36,8 @@ public:
 	Cry::Sampler* sampler = nullptr;
 
 	void Start() override {
+		Cry::Entity entity;
+		
 		test = new Cry::RenderPass();
 		vertexBuffer = new Cry::Buffer(sizeof(Vertex) * 4, Cry::BufferType::Vertex);
 		indexBuffer = new Cry::Buffer(sizeof(std::uint32_t) * 6, Cry::BufferType::Index);
