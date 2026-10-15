@@ -73,12 +73,12 @@ namespace Cry {
 		/**
 		 * @brief Fragment shader to bind
 		 */
-		Shader Fragment;
+		Shader& Fragment;
 
 		/**
 		 * @brief Vertex shader to bind
 		 */
-		Shader Vertex;
+		Shader& Vertex;
 
 		/**
 		 * @brief Topology to wrap vertexes with

@@ -17,6 +17,7 @@ if (${CRYSTAL_STATIC})
 	set(SDL_STATIC ON)
 	set(SDL3IMAGE_INSTALL OFF)
 	set(BUILD_SHARED_LIBS OFF)
+	set(SDLSHADERCROSS_STATIC ON)
 endif(${CRYSTAL_STATIC})
 
 set(SDL3IMAGE_TIF OFF)
@@ -79,8 +80,8 @@ FetchContent_Declare(
 	GIT_REPOSITORY https://github.com/skypjack/entt.git
 	GIT_TAG v3.16.0
 )
-FetchContent_MakeAvailable(SPIRV_cross)
-set (spriv_cross_c_shared SPIRV_cross::spriv_cross_c_shared)
+#FetchContent_MakeAvailable(SPIRV_cross)
+#set (spriv_cross_c_shared SPIRV_cross::spriv_cross_c_shared)
 FetchContent_MakeAvailable(SDL3)
 FetchContent_MakeAvailable(SDL3_image)
 FetchContent_MakeAvailable(SDL3_shadercross)
@@ -93,6 +94,7 @@ set(HEADERS
 	
 	"include/Content.hpp"
 	"include/contentHandlers/TextureHandler.hpp"
+	"include/contentHandlers/ShaderHandler.hpp"
 
 	"include/generic/RefCounter.hpp"
 	"include/generic/SubAllocator.hpp"
@@ -119,6 +121,7 @@ set(SOURCES
 	
 	"src/Content.cpp"
 	"src/contentHandlers/TextureHandler.cpp"
+	"src/contentHandlers/ShaderHandler.cpp"
 
 	"src/generic/SubAllocator.cpp"
 	"src/generic/Logger.cpp"

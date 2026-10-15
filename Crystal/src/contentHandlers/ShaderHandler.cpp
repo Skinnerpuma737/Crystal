@@ -1,7 +1,10 @@
 #include "contentHandlers/ShaderHandler.hpp"
 #include "Content.hpp"
+#include "SDL3/SDL_error.h"
+#include "generic/Logger.hpp"
 #include "rendering/resources/Shader.hpp"
-
+#include <SDL3_shadercross/SDL_shadercross.h>
+#include <cstdint>
 using namespace Cry;
 
 ShaderHandler::ShaderHandler() : IContentHandler(1, typeid(Shader)) {}
@@ -11,28 +14,54 @@ bool ShaderHandler::HandlerMatchesFiletype(const std::string& ext) {
 }
 
 void ShaderHandler::PackageFile(Stream& input, Stream& output, const std::string& ext) {
-	std::int8_t type = ext == ".fs";
-	output.Write<std::int8_t>(&type);
+	std::uint8_t type = ext == ".fs";
+	Logger::Log(std::to_string(input.GetSize()));
+	char* hlsl = new char[input.GetSize()];
+	Logger::Log(std::to_string(input.Read(hlsl,input.GetSize())));
+	SDL_ShaderCross_HLSL_Info hlslci{
+		.source = hlsl,
+		.entrypoint = "main",
+		.include_dir = nullptr,
+		.defines = nullptr,
+		.shader_stage = static_cast<SDL_ShaderCross_ShaderStage>(type),
+	};
 
-	char buffer[512];
-	std::size_t readSize;
-	while ((readSize = input.Read(buffer, 512)), readSize > 0) {
-		output.Write(buffer, readSize);
-	}
+	std::size_t size = input.GetSize();
+	std::uint8_t* spv = static_cast<std::uint8_t*>(SDL_ShaderCross_CompileSPIRVFromHLSL(&hlslci, &size));
+	Logger::LogError(SDL_GetError());
+	SDL_ShaderCross_GraphicsShaderMetadata* meta = SDL_ShaderCross_ReflectGraphicsSPIRV(spv, size, {});
+	
+	Info info {
+		.Type = type,
+		.SamplerCount = meta->resource_info.num_samplers,
+		.StorageBufferCount = meta->resource_info.num_storage_buffers,
+		.StorageTextureCount = meta->resource_info.num_storage_textures,
+		.UniformBufferCount = meta->resource_info.num_uniform_buffers,
+	};
+
+	output.Write<Info>(&info);
+	output.Write(spv, size);
 }
 
 void* ShaderHandler::LoadAsset(Stream& input, const std::int64_t& size) {
-	std::int8_t& type = 0;
-	input.Read<std::int8_t>(&type);
+	
+	Info info = {};
+	input.Read<Info>(&info);
 
-	std::uint8_t* buffer = new std::uint8_t[size - sizeof(std::int8_t)];
+	std::uint8_t* buffer = new std::uint8_t[size - sizeof(Info)];
 	input.Read(buffer, size);
 	Stream stream = Stream(buffer, size);
-	//Shader* shader = new Shader(stream,{})
-	return nullptr;
+	Shader* shader = new Shader(stream,{
+			.Type = static_cast<ShaderType>(info.Type),
+			.SamplerCount = info.SamplerCount,
+			.StorageTextureCount = info.StorageTextureCount,
+			.StorageBufferCount = info.StorageBufferCount,
+			.UniformBufferCount = info.UniformBufferCount,
+			});
+	return shader;
 }
 
 void ShaderHandler::ReleaseAsset(void* asset) {
-	Texture* texture = static_cast<Texture*>(asset);
-	delete texture;
+	Shader* shader = static_cast<Shader*>(asset);
+	delete shader;
 }

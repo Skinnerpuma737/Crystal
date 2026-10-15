@@ -1,4 +1,5 @@
 #include "Application.hpp"
+#include "contentHandlers/ShaderHandler.hpp"
 #include "contentHandlers/TextureHandler.hpp"
 #include "entities/EntityHandler.hpp"
 #include <memory>
@@ -26,7 +27,7 @@ void Application::Run() {
 	ctx->Init();
 
 	Content::RegisterContentHandler(std::move(std::make_unique<TextureHandler>()));
-
+	Content::RegisterContentHandler(std::move(std::make_unique<ShaderHandler>()));
 	//Logger::Log("info");
 	//Logger::LogWarning("warning");
 	//Logger::LogError("error");
