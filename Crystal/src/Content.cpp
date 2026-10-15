@@ -55,7 +55,7 @@ void Content::CreatePackage(const std::string& path, const std::string& out) {
 				continue;
 			Stream input = Stream(fpath.string(), Stream::Mode::Read, true);
 			preOffset = output.GetOffset();
-			handler->PackageFile(input, output);
+			handler->PackageFile(input, output, ext);
 			input.Close();
 			offset = output.GetOffset();
 			size = offset - preOffset;

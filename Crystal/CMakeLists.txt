@@ -45,6 +45,12 @@ if (MSVC)
 endif(MSVC)
 
 FetchContent_Declare(
+	SPIRV_cross
+	GIT_REPOSITORY https://github.com/KhronosGroup/SPIRV-Cross.git
+	GIT_TAG vulkan-sdk-1.4.363.0
+)
+
+FetchContent_Declare(
 	SDL3
 	GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
 	GIT_TAG release-3.4.16
@@ -54,6 +60,12 @@ FetchContent_Declare(
 	SDL3_image
 	GIT_REPOSITORY https://github.com/libsdl-org/SDL_image.git
 	GIT_TAG release-3.4.6
+)
+
+FetchContent_Declare(
+	SDL3_shadercross
+	GIT_REPOSITORY https://github.com/libsdl-org/SDL_shadercross.git
+	GIT_TAG 1ff05bec573988a98ef9e0260b4da44f512b8367
 )
 
 FetchContent_Declare(
@@ -67,9 +79,11 @@ FetchContent_Declare(
 	GIT_REPOSITORY https://github.com/skypjack/entt.git
 	GIT_TAG v3.16.0
 )
-
+FetchContent_MakeAvailable(SPIRV_cross)
+set (spriv_cross_c_shared SPIRV_cross::spriv_cross_c_shared)
 FetchContent_MakeAvailable(SDL3)
 FetchContent_MakeAvailable(SDL3_image)
+FetchContent_MakeAvailable(SDL3_shadercross)
 FetchContent_MakeAvailable(glm)
 FetchContent_MakeAvailable(entt)
 
@@ -137,11 +151,13 @@ if (${CRYSTAL_STATIC})
 	set(SDL_LIBS 
 		SDL3::SDL3-static
 		SDL3_image::SDL3_image-static
+		SDL3_shadercross::SDL3_shadercross-static
 	)
 else()
 	set(SDL_LIBS 
 		SDL3::SDL3
 		SDL3_image::SDL3_image
+		SDL3_shadercross::SDL3_shadercross
 	)
 endif(${CRYSTAL_STATIC})
 

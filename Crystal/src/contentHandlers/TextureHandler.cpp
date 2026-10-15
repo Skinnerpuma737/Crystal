@@ -10,7 +10,7 @@ bool TextureHandler::HandlerMatchesFiletype(const std::string &ext) {
 	return ext == ".png";
 }
 
-void TextureHandler::PackageFile(Stream &input, Stream &output) {
+void TextureHandler::PackageFile(Stream &input, Stream &output, const std::string& ext) {
 	char buffer[512];
 	std::size_t readSize;
 	while((readSize = input.Read(buffer, 512)),readSize > 0) {

@@ -22,7 +22,7 @@ namespace Cry {
 
 
 		virtual bool HandlerMatchesFiletype(const std::string& ext) = 0;
-		virtual void PackageFile(Stream& input, Stream& output) = 0;
+		virtual void PackageFile(Stream& input, Stream& output, const std::string& ext) = 0;
 
 		virtual void* LoadAsset(Stream& input, const std::int64_t& size) = 0;
 		virtual void ReleaseAsset(void* asset) = 0; 
