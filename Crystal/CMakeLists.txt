@@ -19,6 +19,9 @@ if (${CRYSTAL_STATIC})
 	set(BUILD_SHARED_LIBS OFF)
 endif(${CRYSTAL_STATIC})
 
+set(SDL3IMAGE_TIF OFF)
+set(SDLIMAGE_TIF OFF)
+
 include(FetchContent)
 
 if (MSVC)

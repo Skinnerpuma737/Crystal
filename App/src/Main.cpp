@@ -12,6 +12,7 @@
 #include "glm/glm.hpp"
 #include "glm/ext.hpp"
 #include "entities/Entity.hpp"
+#include "Content.hpp"
 struct Vertex {
 	glm::vec3 Position;
 	glm::vec2 UV;
@@ -34,8 +35,12 @@ public:
 	Cry::GraphicsPipeline* pipeline = nullptr;
 	Cry::Texture* texture = nullptr;
 	Cry::Sampler* sampler = nullptr;
-
+	Cry::AssetHandle<Cry::Texture> textureHandle;
 	void Start() override {
+		Cry::Content::CreatePackage("./Content", "./p1.pack");
+		Cry::Content::LoadPackageIndex("./p1.pack");
+		textureHandle = Cry::Content::Load<Cry::Texture>("./Content/slughug.png");
+
 		Cry::Entity entity;
 		
 		test = new Cry::RenderPass();
@@ -106,7 +111,7 @@ public:
 		test->BindPipeline(*pipeline);
 		test->BindVertexBuffer(*vertexBuffer, 0);
 		test->BindIndexBuffer(*indexBuffer, 0);
-		test->BindFragmentSampler(*sampler, *texture);
+		test->BindFragmentSampler(*sampler, *textureHandle);
 		test->BindUniformData(Cry::ShaderType::Vertex, &frame);
 		test->DrawIndexed(6, 1);
 		test->End();
