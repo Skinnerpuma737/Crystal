@@ -20,8 +20,13 @@ if (${CRYSTAL_STATIC})
 	set(SDLSHADERCROSS_STATIC ON)
 endif(${CRYSTAL_STATIC})
 
-set(SDL3IMAGE_TIF OFF)
+
+
+#set(SDL3IMAGE_TIF OFF)
 set(SDLIMAGE_TIF OFF)
+set(SDLSHADERCROSS_VENDORED ON)
+set(SDLSHADERCROSS_CLI OFF)
+#set(SDLSHADERCROSS_DXC OFF)
 
 include(FetchContent)
 
@@ -45,11 +50,11 @@ if (MSVC)
 	endif(NOT PERL_FOUND)
 endif(MSVC)
 
-FetchContent_Declare(
-	SPIRV_cross
-	GIT_REPOSITORY https://github.com/KhronosGroup/SPIRV-Cross.git
-	GIT_TAG vulkan-sdk-1.4.363.0
-)
+#FetchContent_Declare(
+#	SPIRV_cross
+#	GIT_REPOSITORY https://github.com/KhronosGroup/SPIRV-Cross.git
+#	GIT_TAG vulkan-sdk-1.4.363.0
+#)
 
 FetchContent_Declare(
 	SDL3
@@ -81,6 +86,7 @@ FetchContent_Declare(
 	GIT_TAG v3.16.0
 )
 #FetchContent_MakeAvailable(SPIRV_cross)
+#set(spirv_cross_c_shared_DIR ${SPIRV_cross_SOURCE_DIR})
 #set (spriv_cross_c_shared SPIRV_cross::spriv_cross_c_shared)
 FetchContent_MakeAvailable(SDL3)
 FetchContent_MakeAvailable(SDL3_image)
