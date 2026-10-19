@@ -33,7 +33,6 @@ public:
 	Cry::Shader* vShader = nullptr;
 	Cry::Shader* fShader = nullptr;
 	Cry::GraphicsPipeline* pipeline = nullptr;
-	Cry::Texture* texture = nullptr;
 	Cry::Sampler* sampler = nullptr;
 	Cry::AssetHandle<Cry::Texture> textureHandle;
 	Cry::AssetHandle<Cry::Shader> vShaderHandle;
@@ -44,24 +43,11 @@ public:
 		textureHandle = Cry::Content::Load<Cry::Texture>("./Content/slughug.png");
 		vShaderHandle = Cry::Content::Load<Cry::Shader>("./Content/testvert.vs");
 		fShaderHandle = Cry::Content::Load<Cry::Shader>("./Content/testfrag.fs");
-		Cry::Entity entity;
 		
 		test = new Cry::RenderPass();
 		vertexBuffer = new Cry::Buffer(sizeof(Vertex) * 4, Cry::BufferType::Vertex);
 		indexBuffer = new Cry::Buffer(sizeof(std::uint32_t) * 6, Cry::BufferType::Index);
 
-		/*Cry::Stream stream = Cry::Stream("verth.spv", Cry::Stream::Mode::Read);
-		vShader = new Cry::Shader(stream,{
-				.Type = Cry::ShaderType::Vertex,
-				.UniformBufferCount = 1,
-				});
-		
-		stream = Cry::Stream("fragh.spv", Cry::Stream::Mode::Read);
-		fShader = new Cry::Shader(stream, {
-				.Type = Cry::ShaderType::Fragment,
-				.SamplerCount = 1,
-				});
-		*/
 		Cry::PipelineDesc pipelineDesc = {
 			.Fragment = *fShaderHandle,
 			.Vertex = *vShaderHandle,
@@ -100,10 +86,7 @@ public:
 		vertexBuffer->CopyData(&verts, sizeof(Vertex) * 4);
 		indexBuffer->CopyData(&tris, sizeof(std::uint32_t) * 6);
 		
-		Cry::Stream stream = Cry::Stream("./slughug.png",Cry::Stream::Mode::Read);
-		texture = new Cry::Texture(stream, "slughug");
 		sampler = new Cry::Sampler({});
-		//glm::translate(glm::vec3(0,0,0));
 		frame = {
 			.projection = glm::orthoLH(-1.78f, 1.78f, -1.0f, 1.0f, 0.01f, 1000.0f),
 			.view = glm::inverse(glm::translate(glm::mat4x4(1.0f),glm::vec3(0.0f,0.0f,-1.0f))),
@@ -128,7 +111,6 @@ public:
 		delete vertexBuffer;
 		delete test;
 		delete sampler;
-		delete texture;
 	}
 	
 };

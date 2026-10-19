@@ -42,7 +42,10 @@ void ShaderHandler::PackageFile(Stream& input, Stream& output, const std::string
 	};
 
 	output.Write<Info>(&info);
-	Logger::Log(std::to_string(output.Write(spv, size)));
+	output.Write(spv, size);
+	delete[] hlsl;
+	SDL_free(spv);
+	SDL_free(meta);
 }
 
 void* ShaderHandler::LoadAsset(Stream& input, const std::int64_t& size) {
@@ -60,6 +63,7 @@ void* ShaderHandler::LoadAsset(Stream& input, const std::int64_t& size) {
 			.StorageBufferCount = info.StorageBufferCount,
 			.UniformBufferCount = info.UniformBufferCount,
 			});
+	delete[] buffer;
 	return shader;
 }
 

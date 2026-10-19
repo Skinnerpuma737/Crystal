@@ -23,6 +23,7 @@ void* TextureHandler::LoadAsset(Stream &input, const std::int64_t &size) {
 	input.Read(buffer, size);
 	Stream stream = Stream(buffer,size);
 	Texture* texture = new Texture(stream);
+	delete[] buffer;
 	return texture;
 }
 
