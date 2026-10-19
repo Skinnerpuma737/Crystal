@@ -1,4 +1,5 @@
 #include "Application.hpp"
+#include "Timing.hpp"
 #include "contentHandlers/ShaderHandler.hpp"
 #include "contentHandlers/TextureHandler.hpp"
 #include "entities/EntityHandler.hpp"
@@ -31,9 +32,11 @@ void Application::Run() {
 	//Logger::Log("info");
 	//Logger::LogWarning("warning");
 	//Logger::LogError("error");
-
+	Time::Update();
 	Start();
-	while (!quit) {
+	while (!quit) 
+	{
+		Time::Update();
 		while (SDL_PollEvent(&event)) {
 			if (event.type == SDL_EVENT_QUIT) {
 				quit = true;

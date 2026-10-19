@@ -97,7 +97,8 @@ FetchContent_MakeAvailable(entt)
 set(HEADERS
 	"include/Application.hpp"
 	"include/EntryPoint.hpp"
-	
+	"include/Timing.hpp"
+
 	"include/Content.hpp"
 	"include/contentHandlers/TextureHandler.hpp"
 	"include/contentHandlers/ShaderHandler.hpp"
@@ -124,7 +125,9 @@ set(HEADERS
 
 set(SOURCES
 	"src/Application.cpp"
-	
+	"src/Timing.cpp"
+
+
 	"src/Content.cpp"
 	"src/contentHandlers/TextureHandler.cpp"
 	"src/contentHandlers/ShaderHandler.cpp"
