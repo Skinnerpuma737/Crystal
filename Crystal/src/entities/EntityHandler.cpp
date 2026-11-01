@@ -12,6 +12,7 @@ EntityHandler::EntityHandler() {
 }
 
 EntityHandler::~EntityHandler() {
+	//mRegistry.clear();
 	if (sEntityHandler == this)
 		sEntityHandler = nullptr;
 }
@@ -22,4 +23,8 @@ entt::entity EntityHandler::Create() {
 
 void EntityHandler::Destroy(const entt::entity& entity) {
 	sEntityHandler->mRegistry.destroy(entity);
+}
+
+bool EntityHandler::IsValid(const entt::entity& entity) {
+	return sEntityHandler->mRegistry.valid(entity);
 }

@@ -1,4 +1,5 @@
 #include "Application.hpp"
+#include "Init.hpp"
 #include "Timing.hpp"
 #include "contentHandlers/ShaderHandler.hpp"
 #include "contentHandlers/TextureHandler.hpp"
@@ -22,16 +23,8 @@ void Application::Run() {
 	bool quit = false;
 	SDL_Event event;
 	
-	EntityHandler* ecsHandler = new EntityHandler();
-	Content* contentHandler = new Content();
-	GraphicsContext* ctx = new GraphicsContext();
-	ctx->Init();
-
 	Content::RegisterContentHandler(std::move(std::make_unique<TextureHandler>()));
 	Content::RegisterContentHandler(std::move(std::make_unique<ShaderHandler>()));
-	//Logger::Log("info");
-	//Logger::LogWarning("warning");
-	//Logger::LogError("error");
 	Time::Update();
 	Start();
 	while (!quit) 
@@ -48,11 +41,5 @@ void Application::Run() {
 		Logger::Update();
 	}
 	Exit();
-	Logger::Update();
-	Content::Release();	
-	ctx->Release();
-	delete ecsHandler;
-	delete contentHandler;
-	delete ctx;
 	Logger::Update();
 }

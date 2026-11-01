@@ -98,6 +98,7 @@ set(HEADERS
 	"include/Application.hpp"
 	"include/EntryPoint.hpp"
 	"include/Timing.hpp"
+	"include/Init.hpp"
 
 	"include/Content.hpp"
 	"include/contentHandlers/TextureHandler.hpp"
@@ -118,6 +119,8 @@ set(HEADERS
 	"include/rendering/resources/GraphicsPipeline.hpp"
 	"include/rendering/resources/Texture.hpp"
 	"include/rendering/resources/Sampler.hpp"
+	"include/rendering/Renderer2D.hpp"
+	"include/rendering/Sprite.hpp"
 
 	"include/entities/Entity.hpp"
 	"include/entities/EntityHandler.hpp"
@@ -126,7 +129,7 @@ set(HEADERS
 set(SOURCES
 	"src/Application.cpp"
 	"src/Timing.cpp"
-
+	"src/Init.cpp"
 
 	"src/Content.cpp"
 	"src/contentHandlers/TextureHandler.cpp"
@@ -145,6 +148,8 @@ set(SOURCES
 	"src/rendering/resources/GraphicsPipeline.cpp"
 	"src/rendering/resources/Texture.cpp"
 	"src/rendering/resources/Sampler.cpp"
+	"src/rendering/Renderer2D.cpp"
+	"src/rendering/Sprite.cpp"
 
 	"src/entities/EntityHandler.cpp"
 	"src/entities/Entity.cpp"
@@ -182,6 +187,7 @@ target_link_libraries(Crystal
 	PRIVATE
 	${COMPILE_OPTS}
 )
+
 
 find_package(Doxygen OPTIONAL_COMPONENTS dot)
 if (DOXYGEN_FOUND)

@@ -2,14 +2,18 @@
 #include <memory>
 
 #include "Application.hpp"
+#include "Init.hpp"
 
 namespace Cry {
 	extern Application* CreateApplication();
 }
 
 int main(int argc, char* argv[]) {
-	std::unique_ptr<Cry::Application> app(Cry::CreateApplication());
-
+	Cry::Init::PreApplication();
+	Cry::Application* app(Cry::CreateApplication());
 	app->Run();
+	delete app;
+	
+	Cry::Init::Release();
 	return 0;
 }

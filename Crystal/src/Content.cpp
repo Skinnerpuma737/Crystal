@@ -147,6 +147,8 @@ void Content::ReleaseInternal() {
 			handler->ReleaseAsset(asset.second.LoadedAsset);
 			delete asset.second.ReferenceCounter;	
 			asset.second.ReferenceCounter = nullptr;
+			break;
 		}
 	}
+	mLoadedAssets.clear();
 }

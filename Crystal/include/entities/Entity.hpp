@@ -6,15 +6,18 @@ namespace Cry {
 	class Entity {
 	public:
 		Entity();
+		Entity(const entt::entity& entity);
 
 		template<typename T, typename... Args>
-		inline void AddComponent(Args&&... args) {
-			EntityHandler::AddComponent<T>(mEntityID, std::forward(args) ... );
+		inline T& AddComponent(Args&&... args) {
+			return EntityHandler::AddComponent<T>(mEntityID, std::forward(args) ... );
 		}
 		
 		void Destroy();
+		bool IsValid();
 
-		explicit operator entt::entity();
+		operator const entt::entity() const;
+		explicit operator const entt::entity();
 	private:
 		entt::entity mEntityID;
 	};

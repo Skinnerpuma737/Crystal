@@ -1,0 +1,131 @@
+#include "rendering/Renderer2D.hpp"
+#include "generic/Logger.hpp"
+#include "glm/ext/matrix_clip_space.hpp"
+#include "glm/ext/matrix_float4x4.hpp"
+#include "glm/ext/matrix_transform.hpp"
+#include "rendering/Sprite.hpp"
+#include "rendering/resources/GraphicsPipeline.hpp"
+using namespace Cry;
+
+Renderer2D::Renderer2D(const std::size_t& instanceBufferSize) : mSampler({}) , mInstanceBuffer(instanceBufferSize, BufferType::Uniform) {
+	mFrame.Projection = glm::orthoLH(0.0f, 1920.0f, 0.0f, 1080.0f, 0.01f, 1000.0f);
+	mFrame.View = glm::inverse(glm::translate(glm::mat4x4(1.0f),glm::vec3(0,0,-1.0f)));
+}
+Renderer2D::~Renderer2D() {
+	for (auto& [id, pipeline] : mCachedPipelineStates) {
+		delete pipeline;
+	}
+}
+
+void Renderer2D::Render() {
+	auto view = EntityHandler::GetView<Sprite>();
+
+	for (Entity entity : view) {
+		Sprite& sp = view.get<Sprite>(entity);	
+		
+		if (sp.mAssignedInstanceData) {
+			continue;
+		}
+		mSprites.push_back(entity);
+		mInstances.push_back({
+				.Transform = sp.mTransform,
+				.SrcRect = sp.mSrcRect,
+				});
+		sp.mAssignedInstanceData = true;
+	}
+	
+	
+	for (int i = mSprites.size() - 1; i >= 0; i--) {
+		if (mSprites[i].IsValid()) {
+			Sprite& sp = view.get<Sprite>(mSprites[i]);
+			mInstances[i].Transform = sp.mTransform;
+			mInstances[i].SrcRect = sp.mSrcRect;
+			mInstances[i].Tint = sp.mTint;
+			continue;
+		}
+		mSprites.erase(mSprites.begin() + i);
+		mInstances.erase(mInstances.begin() + i);
+	}
+	
+	if (Sprite::sStateDirty) {
+		
+		auto zip = std::ranges::views::zip(mSprites,mInstances);
+		std::ranges::sort(zip, [&](const auto& lhs, const auto& rhs) {
+			Sprite& sp1 = view.get<Sprite>(std::get<0>(lhs));
+			Sprite& sp2 = view.get<Sprite>(std::get<0>(rhs));
+
+			return sp1.mDepth < sp2.mDepth;
+		});
+		mStateSwaps.clear();
+		for (Entity entity : mSprites) {
+			Sprite& sp = view.get<Sprite>(entity);
+			if (mStateSwaps.empty()) {
+				std::pair<std::size_t,std::size_t> pipeline = {sp.mVertexShader,sp.mFragmentShader};	
+				auto it = mCachedPipelineStates.find(pipeline);
+				if (it == mCachedPipelineStates.end()) {
+					PipelineDesc desc{
+						.Fragment = *sp.mFragmentShader,
+						.Vertex = *sp.mVertexShader,
+						.InputRate = VertexInputRate::Instance,
+					};
+					mCachedPipelineStates.emplace(pipeline,new GraphicsPipeline(desc));
+				}
+				mStateSwaps.push_back({1,sp.mTexture, mCachedPipelineStates.at(pipeline), pipeline});
+				
+				continue;
+			}
+			GraphicsState& state = mStateSwaps.back();
+			std::pair<std::size_t,std::size_t> pipeline = {sp.mVertexShader,sp.mFragmentShader};
+			if (state.Texture != sp.mTexture || pipeline != state.PipelineID) {
+				auto it = mCachedPipelineStates.find(pipeline);
+				if (it == mCachedPipelineStates.end()) {
+					PipelineDesc desc{
+						.Fragment = *sp.mFragmentShader,
+						.Vertex = *sp.mVertexShader,
+						.InputRate = VertexInputRate::Instance,
+					};
+					mCachedPipelineStates.emplace(pipeline,new GraphicsPipeline(desc));
+				}
+				mStateSwaps.push_back({1,sp.mTexture, mCachedPipelineStates.at(pipeline), pipeline});
+				continue;
+			}
+
+			state.Count++;
+		}
+
+		Sprite::sStateDirty = false;
+	}
+
+	if (mInstances.size())
+		mInstanceBuffer.CopyData(mInstances.data(), mInstances.size()*sizeof(InstanceData),0,true);
+	mFrame.StartInstance = 0;
+	
+	mRenderPass.Begin();
+	mRenderPass.BindUniformData<FrameData>(ShaderType::Vertex, &mFrame);
+	mRenderPass.BindUniformData<FrameData>(ShaderType::Fragment, &mFrame);
+	mRenderPass.BindUniformBuffer(ShaderType::Vertex, mInstanceBuffer);
+	mRenderPass.BindUniformBuffer(ShaderType::Fragment, mInstanceBuffer);
+
+	AssetHandle<Texture> boundTexture;
+	std::pair<std::size_t,std::size_t> boundPipeline = {0,0};
+	for (GraphicsState& state : mStateSwaps) {
+		if (boundTexture != state.Texture) {
+			mRenderPass.BindFragmentSampler(mSampler, *state.Texture);
+		}
+
+		if (boundPipeline != state.PipelineID) {
+			mRenderPass.BindPipeline(*state.Pipeline);
+		}	
+
+		mRenderPass.DrawPrimitives(6, state.Count);
+		mFrame.StartInstance += state.Count;
+		boundTexture = state.Texture;
+		boundPipeline = state.PipelineID;
+
+		mRenderPass.BindUniformData<FrameData>(ShaderType::Vertex, &mFrame);
+		mRenderPass.BindUniformData<FrameData>(ShaderType::Fragment, &mFrame);
+	}
+	mRenderPass.End();
+
+}
+

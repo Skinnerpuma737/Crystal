@@ -114,3 +114,7 @@ void RenderPass::BindUniformData(const ShaderType &type, const void *data, const
 void RenderPass::DrawIndexed(const std::uint32_t& indexCount, const std::uint32_t& instanceCount, const std::uint32_t& indexOffset, const std::int32_t& vertexOffset) {
 	SDL_DrawGPUIndexedPrimitives(sRenderPassPtr, indexCount, instanceCount, indexOffset, vertexOffset, 0);
 }
+
+void RenderPass::DrawPrimitives(const std::uint32_t &vertexCount, const std::uint32_t &instanceCount) {
+	SDL_DrawGPUPrimitives(sRenderPassPtr, vertexCount, instanceCount, 0, 0);
+}

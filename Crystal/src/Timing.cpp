@@ -1,6 +1,7 @@
 #include "Timing.hpp"
 #include <chrono>
-
+#include "IUpdate.hpp"
+#include "IFixed.hpp"
 using namespace Cry;
 
 float Time::sDeltaTime = 0;
@@ -23,4 +24,39 @@ void Time::Update() {
 	TimePoint now = steady_clock::now();
 	sDeltaTime = duration_cast<microseconds>(now - sLastUpdate).count() / 1000000.0f;
 	sLastUpdate = now;
+}
+
+Updater* Updater::sUpdater = nullptr;
+
+Updater::Updater() {
+	if (!sUpdater) {
+		sUpdater = this;
+		return;
+	}
+	delete this;
+}
+
+Updater::~Updater() {
+	if (sUpdater == this) {
+		sUpdater = nullptr;
+	}
+}
+void Updater::Add(IUpdate* updatable) {
+	sUpdater->mUpdate.push_back(updatable);
+}
+
+void Updater::Add(IFixed* updatable) {
+	sUpdater->mFixed.push_back(updatable);
+}
+
+void Updater::Remove(IUpdate* updatable) {
+
+}
+
+void Updater::Remove(IFixed* updatable) {
+
+}
+
+void Updater::Update() {
+
 }

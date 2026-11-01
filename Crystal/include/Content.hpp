@@ -90,6 +90,14 @@ namespace Cry {
 			}
 		}
 
+		bool operator ==(AssetHandle<T> rhs) {
+			return mHandle == rhs.mHandle;
+		}
+
+		operator const std::size_t() const {
+			return mHandle;
+		}
+
 	private:
 		friend class Content;
 		AssetHandle(const std::size_t& handle, std::uint32_t* referenceCounter) {

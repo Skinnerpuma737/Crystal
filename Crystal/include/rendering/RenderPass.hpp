@@ -30,6 +30,7 @@ namespace Cry {
 		}
 
 		void DrawIndexed(const std::uint32_t& indexCount, const std::uint32_t& instanceCount, const std::uint32_t& indexOffset = 0, const std::int32_t& vertexOffset = 0);
+		void DrawPrimitives(const std::uint32_t& vertexCount, const std::uint32_t& instanceCount);
 	private:
 
 		SDL_GPUCommandBuffer* mCommandBufferPtr = nullptr;

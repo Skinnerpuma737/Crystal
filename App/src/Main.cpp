@@ -1,116 +1,56 @@
 #include "Application.hpp"
 #include "EntryPoint.hpp"
-#include "glm/ext/matrix_clip_space.hpp"
-#include "glm/ext/matrix_transform.hpp"
-#include "io/Stream.hpp"
-#include "rendering/RenderPass.hpp"
-#include "rendering/resources/Buffer.hpp"
-#include "rendering/resources/Sampler.hpp"
+#include "entities/EntityHandler.hpp"
 #include "rendering/resources/Shader.hpp"
-#include "rendering/resources/GraphicsPipeline.hpp"
 #include "rendering/resources/Texture.hpp"
-#include "glm/glm.hpp"
-#include "glm/ext.hpp"
+#include "rendering/Sprite.hpp"
+#include "rendering/Renderer2D.hpp"
 #include "entities/Entity.hpp"
 #include "Content.hpp"
-struct Vertex {
-	glm::vec3 Position;
-	glm::vec2 UV;
-	glm::vec4 Color;
-};
-
-struct FrameData {
-	glm::mat4x4 projection;
-	glm::mat4x4 view;
-};
-
+#include "Timing.hpp"
 class Main : public Cry::Application {
-public:
-	FrameData frame;
-	Cry::RenderPass* test = nullptr;
-	Cry::Buffer* vertexBuffer = nullptr;
-	Cry::Buffer* indexBuffer = nullptr;
-	Cry::Shader* vShader = nullptr;
-	Cry::Shader* fShader = nullptr;
-	Cry::GraphicsPipeline* pipeline = nullptr;
-	Cry::Sampler* sampler = nullptr;
-	Cry::AssetHandle<Cry::Texture> textureHandle;
-	Cry::AssetHandle<Cry::Shader> vShaderHandle;
-	Cry::AssetHandle<Cry::Shader> fShaderHandle;
+public:	
+	Cry::Renderer2D* mRenderer = nullptr;
 	void Start() override {
 		Cry::Content::CreatePackage("./Content", "./p1.pack");
 		Cry::Content::LoadPackageIndex("./p1.pack");
-		textureHandle = Cry::Content::Load<Cry::Texture>("./Content/slughug.png");
-		vShaderHandle = Cry::Content::Load<Cry::Shader>("./Content/testvert.vs");
-		fShaderHandle = Cry::Content::Load<Cry::Shader>("./Content/testfrag.fs");
+
+		mRenderer = new Cry::Renderer2D();
+		Cry::Entity sprite;
+		sprite.AddComponent<Cry::Sprite>()
+			.SetTexture(Cry::Content::Load<Cry::Texture>("./Content/1.png"))
+			.SetVertexShader(Cry::Content::Load<Cry::Shader>("./Content/CoreSprite.vs"))
+			.SetFragmentShader(Cry::Content::Load<Cry::Shader>("./Content/CoreSprite.fs"))
+			.SetPosition({100.0f,100.0f})
+			.SetSrcRect({0.0f,0.0f,0.5f,0.5f});
+
+		for (int i = 0; i < 75; i++){
+			Cry::Entity sprite2;
+			sprite2.AddComponent<Cry::Sprite>()
+				.SetTexture(Cry::Content::Load<Cry::Texture>("./Content/2.png"))
+				.SetVertexShader(Cry::Content::Load<Cry::Shader>("./Content/CoreSprite.vs"))
+				.SetFragmentShader(Cry::Content::Load<Cry::Shader>("./Content/CoreSprite.fs"))
+				.SetPosition({100.0f + 25.0f*i,300.0f})
+				.SetRotation(i*0.25f)
+				.SetDepth(1+i);
+		}
 		
-		test = new Cry::RenderPass();
-		vertexBuffer = new Cry::Buffer(sizeof(Vertex) * 4, Cry::BufferType::Vertex);
-		indexBuffer = new Cry::Buffer(sizeof(std::uint32_t) * 6, Cry::BufferType::Index);
-
-		Cry::PipelineDesc pipelineDesc = {
-			.Fragment = *fShaderHandle,
-			.Vertex = *vShaderHandle,
-			.BufferLayout = { Cry::BufferLayout::Float3, Cry::BufferLayout::Float2, Cry::BufferLayout::Float4 }
-		};
-
-		pipeline = new Cry::GraphicsPipeline(pipelineDesc);
-
-
-		Vertex verts[] = {
-			{
-				.Position = {0,0,0},
-				.UV = {0,1},
-				.Color = {1,1,1,1},
-			},
-			{
-				.Position = {0.5,0,0},
-				.UV = {1,1},
-				.Color = {1,1,1,1},
-			},
-			{
-				.Position = {0.5,0.5,0},
-				.UV = {1,0},
-				.Color = {1,1,1,1},
-			},
-			{
-				.Position = {0,0.5,0},
-				.UV = {0,0},
-				.Color = {1,1,1,1}
-			}
-		};
-		std::uint32_t tris[] = {
-			0,1,2,2,3,0
-		};
-
-		vertexBuffer->CopyData(&verts, sizeof(Vertex) * 4);
-		indexBuffer->CopyData(&tris, sizeof(std::uint32_t) * 6);
-		
-		sampler = new Cry::Sampler({});
-		frame = {
-			.projection = glm::orthoLH(-1.78f, 1.78f, -1.0f, 1.0f, 0.01f, 1000.0f),
-			.view = glm::inverse(glm::translate(glm::mat4x4(1.0f),glm::vec3(0.0f,0.0f,-1.0f))),
-		};
 	}
+
+	void Update() override {
+		auto view = Cry::EntityHandler::GetView<Cry::Sprite>();
+		for (Cry::Entity entity : view) {
+			Cry::Sprite& sp = view.get<Cry::Sprite>(entity);
+			sp.SetRotation(sp.GetRotation() + Cry::Time::DeltaTime()*0.5f);
+		}
+	}
+
 	void Render() override {
-		test->Begin();
-		test->BindPipeline(*pipeline);
-		test->BindVertexBuffer(*vertexBuffer, 0);
-		test->BindIndexBuffer(*indexBuffer, 0);
-		test->BindFragmentSampler(*sampler, *textureHandle);
-		test->BindUniformData(Cry::ShaderType::Vertex, &frame);
-		test->DrawIndexed(6, 1);
-		test->End();
+		mRenderer->Render();
 	}
 
 	void Exit() override {
-		delete pipeline;
-		delete fShader;
-		delete vShader;
-		delete indexBuffer;
-		delete vertexBuffer;
-		delete test;
-		delete sampler;
+		delete mRenderer;
 	}
 	
 };

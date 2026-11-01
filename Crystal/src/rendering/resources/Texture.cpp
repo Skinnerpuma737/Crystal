@@ -76,8 +76,8 @@ Texture::Texture(Stream& image, const std::string& name) {
 
 	SDL_WaitForGPUFences(mGpuDevicePtr, true, fence, 1);
 	SDL_ReleaseGPUFence(mGpuDevicePtr, fence[0]);
-	SDL_ReleaseGPUTransferBuffer(mGpuDevicePtr, buffer);	
-
+	SDL_ReleaseGPUTransferBuffer(mGpuDevicePtr, buffer);
+	SDL_DestroySurface(surface);
 }
 
 Texture::~Texture() {
