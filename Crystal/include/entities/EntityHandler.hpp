@@ -8,13 +8,18 @@ namespace Cry {
 		virtual ~EntityHandler();
 	
 		template<typename T, typename... Args>
-		static inline T& AddComponent(const entt::entity& entity, Args&&... args) {
-			return sEntityHandler->mRegistry.emplace<T>(entity, std::forward(args) ...);
+		static inline auto AddComponent(const entt::entity& entity, Args&&... args) {
+			return sEntityHandler->mRegistry.emplace<T>(entity, std::forward<Args>(args) ...);
 		}
 
-		template <typename... T>
-		static inline auto GetView() {
-			return sEntityHandler->mRegistry.view<T...>();	
+		template<typename T>
+		static inline void RemoveComponent(const entt::entity& entity) {
+			sEntityHandler->mRegistry.remove<T>(entity);
+		}
+
+		template <typename T, typename... O, typename... E>
+		static inline auto GetView(entt::exclude_t<E...> = entt::exclude_t{}) {
+			return sEntityHandler->mRegistry.view<T, O..., E...>();	
 		}
 	private:
 		friend class Entity;

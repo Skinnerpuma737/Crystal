@@ -40,7 +40,15 @@ Sprite& Sprite::SetScale(const glm::vec2 &scale) {
 }
 
 Sprite& Sprite::SetSrcRect(const glm::vec4 &rect) {
+	Texture& texture = *mTexture;
+	const int& width = texture.GetWidth();
+	const int& height = texture.GetHeight();
+
 	mSrcRect = rect;
+	mSrcRect.x /= static_cast<float>(width);
+	mSrcRect.z /= static_cast<float>(width);
+	mSrcRect.y /= static_cast<float>(height);
+	mSrcRect.w /= static_cast<float>(height);
 	return *this;
 }
 
@@ -86,6 +94,14 @@ const float& Sprite::GetRotation() const {
 
 const glm::vec2& Sprite::GetScale() const {
 	return mScale;
+}
+
+const glm::vec4 Sprite::GetSrcRect(){
+	Texture& texture = (*mTexture);
+	const int& width = texture.GetWidth();
+	const int& height = texture.GetHeight();
+
+	return glm::vec4{mSrcRect.x*width,mSrcRect.y*height,mSrcRect.z*width,mSrcRect.w*height};
 }
 
 const glm::vec4& Sprite::GetTint() const {

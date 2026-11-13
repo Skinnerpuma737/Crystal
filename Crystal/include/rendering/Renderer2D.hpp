@@ -46,7 +46,7 @@ namespace Cry {
 		Renderer2D(const std::size_t& instanceBufferSize = 1024*1024);
 		virtual ~Renderer2D();
 		
-
+		void SetView(const glm::mat4x4& view);
 		void Render();
 	private:
 		std::vector<InstanceData> mInstances;

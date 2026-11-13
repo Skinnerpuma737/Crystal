@@ -10,6 +10,10 @@ namespace Cry {
 	class Texture {
 	public:
 		Texture(Stream& image, const std::string& name = "texture");
+		
+		const int& GetWidth() const;
+		const int& GetHeight() const;
+
 		virtual ~Texture();
 
 		Resource<SDL_GPUTexture> GetTexturePtr();

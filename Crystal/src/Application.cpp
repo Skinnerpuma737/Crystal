@@ -13,10 +13,10 @@
 #include "rendering/GraphicsContext.hpp"
 #include "generic/Logger.hpp"
 #include "Content.hpp"
+//#include "sol/sol.hpp"
 using namespace Cry;
 
 Application::Application() {
-
 }
 
 void Application::Run() {

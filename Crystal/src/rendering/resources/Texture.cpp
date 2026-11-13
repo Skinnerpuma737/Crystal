@@ -34,6 +34,8 @@ Texture::Texture(Stream& image, const std::string& name) {
 		.layer_count_or_depth = 1,
 		.num_levels = 1,
 	};
+	mWidth = surface->w;
+	mHeight = surface->h;
 
 	mGpuTexturePtr = Resource<SDL_GPUTexture>(SDL_CreateGPUTexture(mGpuDevicePtr, &textureCI), [device = mGpuDevicePtr](RefCounter<SDL_GPUTexture> type) mutable {
 		Logger::Log("Deallocating Texture");
@@ -78,6 +80,14 @@ Texture::Texture(Stream& image, const std::string& name) {
 	SDL_ReleaseGPUFence(mGpuDevicePtr, fence[0]);
 	SDL_ReleaseGPUTransferBuffer(mGpuDevicePtr, buffer);
 	SDL_DestroySurface(surface);
+}
+
+const int& Texture::GetWidth() const {
+	return mWidth;
+}
+
+const int& Texture::GetHeight() const {
+	return mHeight;
 }
 
 Texture::~Texture() {

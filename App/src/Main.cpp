@@ -8,6 +8,10 @@
 #include "entities/Entity.hpp"
 #include "Content.hpp"
 #include "Timing.hpp"
+#include "input/Input.hpp"
+#include "iostream"
+#include "entities/View.hpp"
+#include "entities/EntityInfo.hpp"
 class Main : public Cry::Application {
 public:	
 	Cry::Renderer2D* mRenderer = nullptr;
@@ -21,27 +25,28 @@ public:
 			.SetTexture(Cry::Content::Load<Cry::Texture>("./Content/1.png"))
 			.SetVertexShader(Cry::Content::Load<Cry::Shader>("./Content/CoreSprite.vs"))
 			.SetFragmentShader(Cry::Content::Load<Cry::Shader>("./Content/CoreSprite.fs"))
-			.SetPosition({100.0f,100.0f})
-			.SetSrcRect({0.0f,0.0f,0.5f,0.5f});
+			.SetPosition({640.0f,360.0f})
+			.SetScale({1280.0f,720.0f})
+			.SetSrcRect({0.0f,0.0f,128.0f,128.0f});
 
 		for (int i = 0; i < 75; i++){
 			Cry::Entity sprite2;
 			sprite2.AddComponent<Cry::Sprite>()
-				.SetTexture(Cry::Content::Load<Cry::Texture>("./Content/2.png"))
+				.SetTexture(Cry::Content::Load<Cry::Texture>("./Content/1.png"))
 				.SetVertexShader(Cry::Content::Load<Cry::Shader>("./Content/CoreSprite.vs"))
 				.SetFragmentShader(Cry::Content::Load<Cry::Shader>("./Content/CoreSprite.fs"))
-				.SetPosition({100.0f + 25.0f*i,300.0f})
+				.SetPosition({100.0f + 25.0f*i,400.0f})
 				.SetRotation(i*0.25f)
 				.SetDepth(1+i);
 		}
-		
+		sprite.SetEnabled(true);
+		std::cout << static_cast<int>(Cry::Keys::A) << std::endl;
 	}
-
 	void Update() override {
 		auto view = Cry::EntityHandler::GetView<Cry::Sprite>();
 		for (Cry::Entity entity : view) {
 			Cry::Sprite& sp = view.get<Cry::Sprite>(entity);
-			sp.SetRotation(sp.GetRotation() + Cry::Time::DeltaTime()*0.5f);
+			//sp.SetRotation(sp.GetRotation() + Cry::Time::DeltaTime()*0.5f);
 		}
 	}
 

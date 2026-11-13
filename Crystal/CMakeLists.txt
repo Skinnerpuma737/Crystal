@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.28)
-project(Crystal LANGUAGES CXX)
+project(Crystal LANGUAGES CXX C)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -85,6 +85,23 @@ FetchContent_Declare(
 	GIT_REPOSITORY https://github.com/skypjack/entt.git
 	GIT_TAG v3.16.0
 )
+
+#FetchContent_Declare(
+#	lua
+#	SOURCE_DIR ${CMAKE_SOURCE_DIR}/vendor/lua
+#)
+
+#FetchContent_Declare(
+#	lua
+#	GIT_REPOSITORY https://github.com/walterschell/Lua.git
+#	GIT_TAG v5.4.7
+#)
+
+#FetchContent_Declare(
+#	sol2
+#	GIT_REPOSITORY https://github.com/ThePhD/sol2.git
+#	GIT_TAG v3.5.0
+#)
 #FetchContent_MakeAvailable(SPIRV_cross)
 #set(spirv_cross_c_shared_DIR ${SPIRV_cross_SOURCE_DIR})
 #set (spriv_cross_c_shared SPIRV_cross::spriv_cross_c_shared)
@@ -93,6 +110,13 @@ FetchContent_MakeAvailable(SDL3_image)
 FetchContent_MakeAvailable(SDL3_shadercross)
 FetchContent_MakeAvailable(glm)
 FetchContent_MakeAvailable(entt)
+
+
+#find_package(Lua 5.4 EXACT REQUIRED)
+#FetchContent_MakeAvailable(lua)
+#FetchContent_MakeAvailable(sol2)
+#FetchContent_Populate(luacpp)
+#add_subdirectory(${luacpp_SOURCE_DIR}/Source)
 
 set(HEADERS
 	"include/Application.hpp"
@@ -112,6 +136,8 @@ set(HEADERS
 	"include/io/Stream.hpp"
 	"include/io/File.hpp"
 
+	"include/input/Input.hpp"
+
 	"include/rendering/GraphicsContext.hpp"
 	"include/rendering/RenderPass.hpp"
 	"include/rendering/resources/Buffer.hpp"
@@ -124,6 +150,8 @@ set(HEADERS
 
 	"include/entities/Entity.hpp"
 	"include/entities/EntityHandler.hpp"
+	"include/entities/EntityInfo.hpp"
+	"include/entities/components/Hierarchy.hpp"
 )
 
 set(SOURCES
@@ -153,6 +181,7 @@ set(SOURCES
 
 	"src/entities/EntityHandler.cpp"
 	"src/entities/Entity.cpp"
+	"src/entities/components/Hierarchy.cpp"
 )
 
 add_library(Crystal STATIC ${PROJECT_SOURCE_DIR}/${SOURCES} ${PROJECT_SOURCE_DIR}/${HEADERS})
@@ -179,11 +208,17 @@ else()
 endif(${CRYSTAL_STATIC})
 
 message(STATUS "CRYSTAL: ${COMPILE_OPTS}")
+#message(STATUS "LUA: ${Lua_VERSION}")
+#message(FATAL_ERROR "LUA: ${LUA_LIBRARIES}")
+#include_directories(${LUA_INCLUDE_DIR})
 target_link_libraries(Crystal
 	PUBLIC
 	${SDL_LIBS}
 	glm::glm
 	EnTT::EnTT
+	#${LUA_LIBRARY}
+#	lua_static
+#	sol2
 	PRIVATE
 	${COMPILE_OPTS}
 )

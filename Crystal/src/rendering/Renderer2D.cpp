@@ -1,4 +1,5 @@
 #include "rendering/Renderer2D.hpp"
+#include "entities/EntityInfo.hpp"
 #include "generic/Logger.hpp"
 #include "glm/ext/matrix_clip_space.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
@@ -8,7 +9,7 @@
 using namespace Cry;
 
 Renderer2D::Renderer2D(const std::size_t& instanceBufferSize) : mSampler({}) , mInstanceBuffer(instanceBufferSize, BufferType::Uniform) {
-	mFrame.Projection = glm::orthoLH(0.0f, 1920.0f, 0.0f, 1080.0f, 0.01f, 1000.0f);
+	mFrame.Projection = glm::orthoLH(0.0f, 1280.0f, 0.0f, 720.0f, 0.01f, 1000.0f);
 	mFrame.View = glm::inverse(glm::translate(glm::mat4x4(1.0f),glm::vec3(0,0,-1.0f)));
 }
 Renderer2D::~Renderer2D() {
@@ -17,31 +18,40 @@ Renderer2D::~Renderer2D() {
 	}
 }
 
+void Renderer2D::SetView(const glm::mat4x4 &view) {
+	mFrame.View = view;
+}
+
 void Renderer2D::Render() {
-	auto view = EntityHandler::GetView<Sprite>();
+	auto view = EntityHandler::GetView<EntityInfo,Sprite>();
 
 	for (Entity entity : view) {
 		Sprite& sp = view.get<Sprite>(entity);	
 		
-		if (sp.mAssignedInstanceData) {
+		if (sp.mAssignedInstanceData && view.get<EntityInfo>(entity).Enabled) {
 			continue;
 		}
 		mSprites.push_back(entity);
 		mInstances.push_back({
 				.Transform = sp.mTransform,
 				.SrcRect = sp.mSrcRect,
+				.Tint = sp.mTint,
 				});
 		sp.mAssignedInstanceData = true;
 	}
 	
 	
 	for (int i = mSprites.size() - 1; i >= 0; i--) {
-		if (mSprites[i].IsValid()) {
+		if (mSprites[i].IsValid() && view.get<EntityInfo>(mSprites[i]).Enabled) {
 			Sprite& sp = view.get<Sprite>(mSprites[i]);
 			mInstances[i].Transform = sp.mTransform;
 			mInstances[i].SrcRect = sp.mSrcRect;
 			mInstances[i].Tint = sp.mTint;
 			continue;
+		}
+		if (mSprites[i].IsValid()) {
+			Sprite& sp = view.get<Sprite>(mSprites[i]);
+			sp.mAssignedInstanceData = false;
 		}
 		mSprites.erase(mSprites.begin() + i);
 		mInstances.erase(mInstances.begin() + i);

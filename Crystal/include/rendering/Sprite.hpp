@@ -26,7 +26,7 @@ namespace Cry {
 		const glm::vec2& GetPosition() const;
 		const float& GetRotation() const;
 		const glm::vec2& GetScale() const;
-		const glm::vec4& GetSrcRect() const;
+		const glm::vec4 GetSrcRect();
 		const glm::vec4& GetTint() const;
 		const glm::mat4x4& GetTransform() const;
 
