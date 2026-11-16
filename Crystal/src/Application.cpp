@@ -13,6 +13,7 @@
 #include "rendering/GraphicsContext.hpp"
 #include "generic/Logger.hpp"
 #include "Content.hpp"
+#include "entities/systems/TransformSystem.hpp"
 //#include "sol/sol.hpp"
 using namespace Cry;
 
@@ -25,6 +26,8 @@ void Application::Run() {
 	
 	Content::RegisterContentHandler(std::move(std::make_unique<TextureHandler>()));
 	Content::RegisterContentHandler(std::move(std::make_unique<ShaderHandler>()));
+
+	std::unique_ptr<TransformSystem> transformSystem = std::make_unique<TransformSystem>();	
 	Time::Update();
 	Start();
 	while (!quit) 
@@ -37,6 +40,7 @@ void Application::Run() {
 		}
 
 		Update();
+		EntityHandler::Update();
 		Render();
 		Logger::Update();
 	}

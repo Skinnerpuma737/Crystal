@@ -9,7 +9,7 @@
 
 using namespace Cry;
 
-Buffer::Buffer(const std::uint32_t& size, BufferType type, RefCounter<GraphicsContext> contextPtr) {
+Buffer::Buffer(const std::uint32_t& size, BufferType type, RefCounted<GraphicsContext> contextPtr) {
 	mGraphicsContextPtr = contextPtr;
 	if (!contextPtr)
 		mGraphicsContextPtr = GraphicsContext::GetGraphicsContextPtr();
@@ -21,7 +21,7 @@ Buffer::Buffer(const std::uint32_t& size, BufferType type, RefCounter<GraphicsCo
 		.size = size,
 	};
 
-	mBufferPtr = Resource<SDL_GPUBuffer>(SDL_CreateGPUBuffer(mGpuDevicePtr, &info), [device = mGpuDevicePtr](RefCounter<SDL_GPUBuffer> type) mutable {
+	mBufferPtr = Resource<SDL_GPUBuffer>(SDL_CreateGPUBuffer(mGpuDevicePtr, &info), [device = mGpuDevicePtr](RefCounted<SDL_GPUBuffer> type) mutable {
 		Logger::Log("Deallocating Buffer");
 		SDL_WaitForGPUIdle(device);
 		SDL_ReleaseGPUBuffer(device, type);	

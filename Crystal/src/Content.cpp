@@ -122,6 +122,7 @@ void Content::LoadPackageIndex(const std::string& path) {
 
 		pendingPackage.HandleMap.emplace(std::string(entry,length), i);
 		pendingPackage.AssetIndex.push_back(asset);
+		delete[] entry;
 	}
 
 	sContentPtr->mPackageIndexes.push_back(pendingPackage);

@@ -10,7 +10,7 @@ namespace Cry {
 	class GraphicsContext;
 	class RenderPass {
 	public:
-		RenderPass(RefCounter<GraphicsContext> contextPtr = nullptr);
+		RenderPass(RefCounted<GraphicsContext> contextPtr = nullptr);
 		virtual ~RenderPass();
 
 		void Begin();
@@ -34,11 +34,11 @@ namespace Cry {
 	private:
 
 		SDL_GPUCommandBuffer* mCommandBufferPtr = nullptr;
-		RefCounter<SDL_GPUTexture> mRenderTargetPtr = nullptr;
+		RefCounted<SDL_GPUTexture> mRenderTargetPtr = nullptr;
 
 		SDL_GPUColorTargetInfo mColorInfo;
 
-		RefCounter<GraphicsContext> mGraphicsContextPtr = nullptr;
+		RefCounted<GraphicsContext> mGraphicsContextPtr = nullptr;
 		static SDL_GPURenderPass* sRenderPassPtr;
 	};
 }

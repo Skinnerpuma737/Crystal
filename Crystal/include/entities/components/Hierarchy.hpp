@@ -1,6 +1,7 @@
 #pragma once
 
 #include "entities/Entity.hpp"
+#include "entt/entity/entity.hpp"
 #include <vector>
 namespace Cry {
 	struct RootNode {
@@ -15,8 +16,8 @@ namespace Cry {
 
 		const std::vector<Entity>& GetChildren() const;
 	private:
-		Entity mThisEntity;
-		Entity mParent;
+		Entity mThisEntity = Entity(static_cast<entt::entity>(entt::null));
+		Entity mParent = Entity(static_cast<entt::entity>(entt::null));
 		std::vector<Entity> mChildren;
 	};
 }

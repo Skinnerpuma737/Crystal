@@ -5,7 +5,7 @@ namespace Cry {
 	template<typename T>
 	class Resource {
 		public:
-			Resource(T* type = nullptr, std::function<void(RefCounter<T> type)> releaser = nullptr) {
+			Resource(T* type = nullptr, std::function<void(RefCounted<T> type)> releaser = nullptr) {
 				mRefCountedType = type;
 				mReleaser = releaser;
 			}
@@ -33,7 +33,7 @@ namespace Cry {
 				return mRefCountedType;
 			}
 		private:
-			RefCounter<T> mRefCountedType = nullptr;
-			std::function<void(RefCounter<T> type)> mReleaser = nullptr;
+			RefCounted<T> mRefCountedType = nullptr;
+			std::function<void(RefCounted<T> type)> mReleaser = nullptr;
 	};
 }

@@ -5,48 +5,46 @@
 #include <stacktrace>
 #endif
 namespace Cry {
-	template<typename T>
+
 	class RefCounter {
 	public:
-		RefCounter(T* ptr = nullptr) {
-			mPtr = ptr;
-			if (mPtr) {
-				mReferenceCounter = new unsigned int(0);
-				(*mReferenceCounter)++;
-			}
+		RefCounter();
+		RefCounter(RefCounter& other);
+		RefCounter(const RefCounter& other);
+		virtual ~RefCounter();
+		
+		const unsigned int& GetReferenceCount() const;
+
+		void operator=(RefCounter rhs);
+	private:
+		unsigned int* mReferenceCounter = nullptr;
+	};
+
+	template<typename T>
+	class RefCounted {
+	public:
+		RefCounted(T* ptr = nullptr) {
+			mPtr = ptr;	
 		}
 
-		RefCounter(RefCounter<T>& other) {	
+		RefCounted(RefCounted<T>& other) {	
 			mPtr = other.mPtr;
-			mReferenceCounter = other.mReferenceCounter;
-			if (mPtr) {
-				(*mReferenceCounter)++;
-			}
+			mReferenceCounter = other.mReferenceCounter;	
 		}
 
-		RefCounter(const RefCounter<T>& other) {	
+		RefCounted(const RefCounted<T>& other) {	
 			mPtr = other.mPtr;
-			mReferenceCounter = other.mReferenceCounter;
-			if (mPtr) {
-				(*mReferenceCounter)++;
-			}
+			mReferenceCounter = other.mReferenceCounter;	
 		}
 
-		~RefCounter() {
-			if (!mReferenceCounter)
-				return;
-			(*mReferenceCounter)--;
+		~RefCounted() {	
 #ifdef DEBUG_SCOPE
 			std::cout << __PRETTY_FUNCTION__ << " Reference count at: " << *mReferenceCounter << " at " << std::stacktrace::current()[1].source_file() << ":" << std::stacktrace::current()[1].source_line() << "\n";
-#endif
-			if (*mReferenceCounter <= 0) {
-				delete mReferenceCounter;
-				mReferenceCounter = nullptr;
-			}
+#endif	
 		}
 
-		unsigned int GetReferenceCount() {
-			return *mReferenceCounter;
+		const unsigned int& GetReferenceCount() const {
+			return mReferenceCounter.GetReferenceCount();
 		}
 
 		T* Get() {
@@ -65,32 +63,17 @@ namespace Cry {
 			return mPtr;
 		}
 
-		void operator=(RefCounter<T> rhs) {
+		void operator=(RefCounted<T> rhs) {
 			if (mPtr == rhs.mPtr)
 				return;
 
-			if (mPtr && mReferenceCounter) {
-				(*mReferenceCounter)--;
-#ifdef DEBUG_SCOPE
-				std::cout << __PRETTY_FUNCTION__ << " Reference count at: " << *mReferenceCounter << " at " << std::stacktrace::current()[1].source_file() << ":" << std::stacktrace::current()[1].source_line() << "\n";
-#endif
-				if (*mReferenceCounter == 0) {
-					delete mReferenceCounter;
-					mReferenceCounter = nullptr;
-				}
-			}
-
 			mPtr = rhs.mPtr;
-			if (mPtr) {
-				mReferenceCounter = rhs.mReferenceCounter;
-				(*mReferenceCounter)++;
-			}
-
+			mReferenceCounter = rhs.mReferenceCounter;
 		}
 
 
 	private:
 		T* mPtr = nullptr;
-		unsigned int* mReferenceCounter = nullptr;
+		RefCounter mReferenceCounter;
 	};
 }

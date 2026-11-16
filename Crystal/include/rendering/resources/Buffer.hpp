@@ -36,7 +36,7 @@ namespace Cry {
 		 * @param size The size of the buffer to allocate in bytes
 		 * @param type The type of data this buffer will be used for
 		 */
-		Buffer(const std::uint32_t& size, BufferType type, RefCounter<GraphicsContext> contextPtr = nullptr);
+		Buffer(const std::uint32_t& size, BufferType type, RefCounted<GraphicsContext> contextPtr = nullptr);
 		
 		/**
 		 * @brief
@@ -80,8 +80,8 @@ namespace Cry {
 
 	private:
 		Resource<SDL_GPUBuffer> mBufferPtr = nullptr;
-		RefCounter<GraphicsContext> mGraphicsContextPtr = nullptr;
-		RefCounter<SDL_GPUDevice> mGpuDevicePtr = nullptr;
+		RefCounted<GraphicsContext> mGraphicsContextPtr = nullptr;
+		RefCounted<SDL_GPUDevice> mGpuDevicePtr = nullptr;
 
 		std::shared_ptr<SubAllocator> mSubAllocatorPtr = nullptr;
 	};

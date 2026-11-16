@@ -25,8 +25,8 @@ set(SOURCES
 	"src/Main.cpp"
 )
 
-#add_compile_options(-fsanitize=address)
-#add_link_options(-fsanitize=address)
+add_compile_options(-fsanitize=address)
+add_link_options(-fsanitize=address)
 
 add_executable(App ${PROJECT_SOURCE_DIR}/${SOURCES} ${PROJECT_SOURCE_DIR}/${HEADERS})
 target_link_libraries(App PUBLIC Crystal)

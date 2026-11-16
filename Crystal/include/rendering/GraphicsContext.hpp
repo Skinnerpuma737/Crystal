@@ -11,18 +11,18 @@ namespace Cry {
 		void Init();
 		void Release();
 
-		static RefCounter<GraphicsContext> GetGraphicsContextPtr();
-		RefCounter<SDL_GPUDevice> GetGpuDevicePtr();
+		static RefCounted<GraphicsContext> GetGraphicsContextPtr();
+		RefCounted<SDL_GPUDevice> GetGpuDevicePtr();
 
 		SDL_GPUCommandBuffer* GetCommandBuffer();
-		RefCounter<SDL_GPUTexture> GetActiveRenderTarget(SDL_GPUCommandBuffer* commandBuffer);
+		RefCounted<SDL_GPUTexture> GetActiveRenderTarget(SDL_GPUCommandBuffer* commandBuffer);
 		SDL_GPUTextureFormat GetSwapchainFormat();
 
 	private:
 
-		RefCounter<SDL_GPUDevice> mGpuDevicePtr = nullptr;
-		RefCounter<SDL_Window> mWindowPtr = nullptr;
+		RefCounted<SDL_GPUDevice> mGpuDevicePtr = nullptr;
+		RefCounted<SDL_Window> mWindowPtr = nullptr;
 
-		static RefCounter<GraphicsContext> sGraphicsContextPtr;
+		static RefCounted<GraphicsContext> sGraphicsContextPtr;
 	};
 }

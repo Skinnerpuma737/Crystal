@@ -6,7 +6,7 @@ using namespace Cry;
 
 SDL_GPURenderPass* RenderPass::sRenderPassPtr = nullptr;
 
-RenderPass::RenderPass(RefCounter<GraphicsContext> contextPtr) {
+RenderPass::RenderPass(RefCounted<GraphicsContext> contextPtr) {
 	mGraphicsContextPtr = contextPtr;
 	if (!mGraphicsContextPtr)
 		mGraphicsContextPtr = GraphicsContext::GetGraphicsContextPtr();

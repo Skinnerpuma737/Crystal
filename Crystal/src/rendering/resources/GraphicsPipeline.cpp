@@ -6,7 +6,7 @@
 
 using namespace Cry;
 
-GraphicsPipeline::GraphicsPipeline(const PipelineDesc& desc, RefCounter<GraphicsContext> context) {
+GraphicsPipeline::GraphicsPipeline(const PipelineDesc& desc, RefCounted<GraphicsContext> context) {
 	mGraphicsContextPtr = context;
 	if (!mGraphicsContextPtr)
 		mGraphicsContextPtr = GraphicsContext::GetGraphicsContextPtr();
@@ -75,7 +75,7 @@ GraphicsPipeline::GraphicsPipeline(const PipelineDesc& desc, RefCounter<Graphics
 		}
 	};
 
-	mPipelinePtr = Resource<SDL_GPUGraphicsPipeline>(SDL_CreateGPUGraphicsPipeline(mGpuDevicePtr, &info), [device = mGpuDevicePtr](RefCounter<SDL_GPUGraphicsPipeline> type) mutable {
+	mPipelinePtr = Resource<SDL_GPUGraphicsPipeline>(SDL_CreateGPUGraphicsPipeline(mGpuDevicePtr, &info), [device = mGpuDevicePtr](RefCounted<SDL_GPUGraphicsPipeline> type) mutable {
 			Logger::Log("Deallocating pipeline");
 			SDL_WaitForGPUIdle(device);
 			SDL_ReleaseGPUGraphicsPipeline(device, type);

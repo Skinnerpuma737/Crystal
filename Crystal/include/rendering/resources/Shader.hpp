@@ -27,12 +27,12 @@ namespace Cry {
 
 	class Shader {
 	public:
-		Shader(Stream& stream, const ShaderDesc& desc, RefCounter<GraphicsContext> contextPtr = nullptr);
+		Shader(Stream& stream, const ShaderDesc& desc, RefCounted<GraphicsContext> contextPtr = nullptr);
 		virtual ~Shader();
 		Resource<SDL_GPUShader> GetShaderPtr() const;
 	private:
-		RefCounter<GraphicsContext> mGraphicsContextPtr = nullptr;
-		RefCounter<SDL_GPUDevice> mGpuDevicePtr = nullptr;
+		RefCounted<GraphicsContext> mGraphicsContextPtr = nullptr;
+		RefCounted<SDL_GPUDevice> mGpuDevicePtr = nullptr;
 		Resource<SDL_GPUShader> mShaderPtr = nullptr;
 	};
 }

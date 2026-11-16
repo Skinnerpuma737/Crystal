@@ -4,7 +4,7 @@
 #include "generic/Logger.hpp"
 using namespace Cry;
 
-RefCounter<GraphicsContext> GraphicsContext::sGraphicsContextPtr = nullptr;
+RefCounted<GraphicsContext> GraphicsContext::sGraphicsContextPtr = nullptr;
 
 GraphicsContext::GraphicsContext() {
 	mWindowPtr = nullptr;
@@ -48,11 +48,11 @@ void GraphicsContext::Release() {
 	SDL_Quit();
 }
 
-RefCounter<GraphicsContext> GraphicsContext::GetGraphicsContextPtr() {
+RefCounted<GraphicsContext> GraphicsContext::GetGraphicsContextPtr() {
 	return sGraphicsContextPtr;
 }
 
-RefCounter<SDL_GPUDevice> GraphicsContext::GetGpuDevicePtr() {
+RefCounted<SDL_GPUDevice> GraphicsContext::GetGpuDevicePtr() {
 	return mGpuDevicePtr;
 }
 
@@ -60,7 +60,7 @@ SDL_GPUCommandBuffer* GraphicsContext::GetCommandBuffer() {
 	return SDL_AcquireGPUCommandBuffer(mGpuDevicePtr);
 }
 //todo rendertargets
-RefCounter<SDL_GPUTexture> GraphicsContext::GetActiveRenderTarget(SDL_GPUCommandBuffer* commandBuffer) {
+RefCounted<SDL_GPUTexture> GraphicsContext::GetActiveRenderTarget(SDL_GPUCommandBuffer* commandBuffer) {
 	SDL_GPUTexture* texture = nullptr;
 	std::uint32_t width = 1280;
 	std::uint32_t height = 720;

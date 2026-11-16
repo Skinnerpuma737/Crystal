@@ -37,7 +37,7 @@ namespace Cry {
 
 		virtual ~Stream();
 		
-		RefCounter<SDL_IOStream> GetStreamPtr();
+		RefCounted<SDL_IOStream> GetStreamPtr();
 
 		bool Close();
 		bool Flush();
@@ -84,6 +84,6 @@ namespace Cry {
 		Mode mStreamMode = Mode::Read;
 		bool mBinary = false;
 
-		RefCounter<SDL_IOStream> mIOStreamPtr = nullptr;
+		RefCounted<SDL_IOStream> mIOStreamPtr = nullptr;
 	};
 }

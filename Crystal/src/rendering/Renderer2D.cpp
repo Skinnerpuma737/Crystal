@@ -1,5 +1,6 @@
 #include "rendering/Renderer2D.hpp"
 #include "entities/EntityInfo.hpp"
+#include "entities/components/Transform.hpp"
 #include "generic/Logger.hpp"
 #include "glm/ext/matrix_clip_space.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
@@ -23,7 +24,7 @@ void Renderer2D::SetView(const glm::mat4x4 &view) {
 }
 
 void Renderer2D::Render() {
-	auto view = EntityHandler::GetView<EntityInfo,Sprite>();
+	auto view = EntityHandler::GetView<EntityInfo, Sprite, Transform>();
 
 	for (Entity entity : view) {
 		Sprite& sp = view.get<Sprite>(entity);	
@@ -33,7 +34,7 @@ void Renderer2D::Render() {
 		}
 		mSprites.push_back(entity);
 		mInstances.push_back({
-				.Transform = sp.mTransform,
+				.Transform = view.get<Transform>(entity).GetTransform(),
 				.SrcRect = sp.mSrcRect,
 				.Tint = sp.mTint,
 				});
@@ -43,8 +44,8 @@ void Renderer2D::Render() {
 	
 	for (int i = mSprites.size() - 1; i >= 0; i--) {
 		if (mSprites[i].IsValid() && view.get<EntityInfo>(mSprites[i]).Enabled) {
-			Sprite& sp = view.get<Sprite>(mSprites[i]);
-			mInstances[i].Transform = sp.mTransform;
+			auto [sp,transform] = view.get<Sprite, Transform>(mSprites[i]);
+			mInstances[i].Transform = transform.GetTransform();
 			mInstances[i].SrcRect = sp.mSrcRect;
 			mInstances[i].Tint = sp.mTint;
 			continue;

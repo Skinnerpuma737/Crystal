@@ -2,14 +2,14 @@
 #include "entities/EntityHandler.hpp"
 #include "entities/EntityInfo.hpp"
 #include "entities/components/Hierarchy.hpp"
-#include "entt/entity/entity.hpp"
+#include "entities/components/Transform.hpp"
 #include "entt/entity/fwd.hpp"
 using namespace Cry;
 
 Entity::Entity() {
 	mEntityID = EntityHandler::Create();
 	AddComponent<EntityInfo>();
-	AddComponent<HierarchyNode>(*this);
+	AddComponent<HierarchyNode>(Entity(mEntityID));
 }
 
 Entity::Entity(const entt::entity& entity) {

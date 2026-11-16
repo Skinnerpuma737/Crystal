@@ -37,7 +37,7 @@ Stream::~Stream() {
 	Close();
 }
 
-RefCounter<SDL_IOStream> Stream::GetStreamPtr() {
+RefCounted<SDL_IOStream> Stream::GetStreamPtr() {
 	return mIOStreamPtr;		
 }
 

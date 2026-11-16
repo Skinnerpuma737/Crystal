@@ -37,7 +37,7 @@ Texture::Texture(Stream& image, const std::string& name) {
 	mWidth = surface->w;
 	mHeight = surface->h;
 
-	mGpuTexturePtr = Resource<SDL_GPUTexture>(SDL_CreateGPUTexture(mGpuDevicePtr, &textureCI), [device = mGpuDevicePtr](RefCounter<SDL_GPUTexture> type) mutable {
+	mGpuTexturePtr = Resource<SDL_GPUTexture>(SDL_CreateGPUTexture(mGpuDevicePtr, &textureCI), [device = mGpuDevicePtr](RefCounted<SDL_GPUTexture> type) mutable {
 		Logger::Log("Deallocating Texture");
 		SDL_WaitForGPUIdle(device);
 		SDL_ReleaseGPUTexture(device, type);

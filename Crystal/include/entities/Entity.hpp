@@ -9,7 +9,7 @@ namespace Cry {
 		Entity(const entt::entity& entity);
 
 		template<typename T, typename... Args>
-		inline auto AddComponent(Args&&... args) {
+		inline decltype(auto) AddComponent(Args&&... args) {
 			return EntityHandler::AddComponent<T>(mEntityID, std::forward<Args>(args) ... );
 		}
 

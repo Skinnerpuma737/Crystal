@@ -102,14 +102,14 @@ namespace Cry {
 	};
 	class GraphicsPipeline {
 	public:
-		GraphicsPipeline(const PipelineDesc& desc, RefCounter<GraphicsContext> contextPtr = nullptr);
+		GraphicsPipeline(const PipelineDesc& desc, RefCounted<GraphicsContext> contextPtr = nullptr);
 		virtual ~GraphicsPipeline();
 
 		Resource<SDL_GPUGraphicsPipeline> GetPipelinePtr() const;
 	private:
 		std::uint32_t GetOffsetValue(BufferLayout layout);
-		RefCounter<GraphicsContext> mGraphicsContextPtr = nullptr;
-		RefCounter<SDL_GPUDevice> mGpuDevicePtr = nullptr;
+		RefCounted<GraphicsContext> mGraphicsContextPtr = nullptr;
+		RefCounted<SDL_GPUDevice> mGpuDevicePtr = nullptr;
 		Resource<SDL_GPUGraphicsPipeline> mPipelinePtr = nullptr;
 	};
 }

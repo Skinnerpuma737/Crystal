@@ -6,7 +6,7 @@
 
 using namespace Cry;
 
-Shader::Shader(Stream& stream, const ShaderDesc& desc, RefCounter<GraphicsContext> context) {
+Shader::Shader(Stream& stream, const ShaderDesc& desc, RefCounted<GraphicsContext> context) {
 	mGraphicsContextPtr = context;
 	if (!mGraphicsContextPtr)
 		mGraphicsContextPtr = GraphicsContext::GetGraphicsContextPtr();
@@ -27,7 +27,7 @@ Shader::Shader(Stream& stream, const ShaderDesc& desc, RefCounter<GraphicsContex
 		.num_uniform_buffers = desc.UniformBufferCount
 	};
 
-	mShaderPtr = Resource<SDL_GPUShader>(SDL_CreateGPUShader(mGpuDevicePtr, &shaderCI), [device = mGpuDevicePtr](RefCounter<SDL_GPUShader> type) mutable {
+	mShaderPtr = Resource<SDL_GPUShader>(SDL_CreateGPUShader(mGpuDevicePtr, &shaderCI), [device = mGpuDevicePtr](RefCounted<SDL_GPUShader> type) mutable {
 		Logger::Log("Deallocating Shader");
 		SDL_WaitForGPUIdle(device);
 		SDL_ReleaseGPUShader(device, type);

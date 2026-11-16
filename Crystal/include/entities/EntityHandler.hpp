@@ -2,13 +2,14 @@
 #include <entt/entt.hpp>
 
 namespace Cry {
+	class ISystem;
 	class EntityHandler {
 	public:
 		EntityHandler();
 		virtual ~EntityHandler();
 	
 		template<typename T, typename... Args>
-		static inline auto AddComponent(const entt::entity& entity, Args&&... args) {
+		static inline decltype(auto) AddComponent(const entt::entity& entity, Args&&... args) {
 			return sEntityHandler->mRegistry.emplace<T>(entity, std::forward<Args>(args) ...);
 		}
 
@@ -21,6 +22,11 @@ namespace Cry {
 		static inline auto GetView(entt::exclude_t<E...> = entt::exclude_t{}) {
 			return sEntityHandler->mRegistry.view<T, O..., E...>();	
 		}
+		
+		static void Update();
+
+		static void AddSystem(ISystem* system);
+		static void RemoveSystem(ISystem* system);
 	private:
 		friend class Entity;
 	
@@ -30,6 +36,7 @@ namespace Cry {
 
 
 		entt::registry mRegistry;
+		std::vector<ISystem*> mSystems;
 		static EntityHandler* sEntityHandler;
 	};
 }

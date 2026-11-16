@@ -22,7 +22,7 @@ namespace Cry {
 		int mHeight = 0;
 		Resource<SDL_GPUTexture> mGpuTexturePtr = nullptr;
 
-		RefCounter<GraphicsContext> mGraphicsContextPtr = nullptr;
-		RefCounter<SDL_GPUDevice> mGpuDevicePtr = nullptr;
+		RefCounted<GraphicsContext> mGraphicsContextPtr = nullptr;
+		RefCounted<SDL_GPUDevice> mGpuDevicePtr = nullptr;
 	};
 }

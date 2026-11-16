@@ -7,13 +7,11 @@
 #include "rendering/Renderer2D.hpp"
 #include "entities/Entity.hpp"
 #include "Content.hpp"
-#include "Timing.hpp"
 #include "input/Input.hpp"
 #include "iostream"
-#include "entities/View.hpp"
-#include "entities/EntityInfo.hpp"
+#include "entities/components/Transform.hpp"
 class Main : public Cry::Application {
-public:	
+public:
 	Cry::Renderer2D* mRenderer = nullptr;
 	void Start() override {
 		Cry::Content::CreatePackage("./Content", "./p1.pack");
@@ -21,13 +19,15 @@ public:
 
 		mRenderer = new Cry::Renderer2D();
 		Cry::Entity sprite;
+		sprite.AddComponent<Cry::Transform>()
+			.SetPosition({640.0f,360.0f, 1.0f})
+			.SetScale({1280,720,1})
+			.SetRotation({0.8f,0.2f,0.0f});
 		sprite.AddComponent<Cry::Sprite>()
 			.SetTexture(Cry::Content::Load<Cry::Texture>("./Content/1.png"))
 			.SetVertexShader(Cry::Content::Load<Cry::Shader>("./Content/CoreSprite.vs"))
-			.SetFragmentShader(Cry::Content::Load<Cry::Shader>("./Content/CoreSprite.fs"))
-			.SetPosition({640.0f,360.0f})
-			.SetScale({1280.0f,720.0f})
-			.SetSrcRect({0.0f,0.0f,128.0f,128.0f});
+			.SetFragmentShader(Cry::Content::Load<Cry::Shader>("./Content/CoreSprite.fs"));
+
 
 		for (int i = 0; i < 75; i++){
 			Cry::Entity sprite2;
@@ -57,7 +57,7 @@ public:
 	void Exit() override {
 		delete mRenderer;
 	}
-	
+		
 };
 
 Cry::Application* Cry::CreateApplication() {

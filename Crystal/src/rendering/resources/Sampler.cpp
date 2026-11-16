@@ -8,7 +8,7 @@
 using namespace Cry;
 
 Sampler::Sampler(const SamplerDesc& desc) {
-	RefCounter<SDL_GPUDevice> gpuDevice = GraphicsContext::GetGraphicsContextPtr()->GetGpuDevicePtr();
+	RefCounted<SDL_GPUDevice> gpuDevice = GraphicsContext::GetGraphicsContextPtr()->GetGpuDevicePtr();
 
 	SDL_GPUSamplerCreateInfo samplerCI{
 		.min_filter = static_cast<SDL_GPUFilter>(desc.MinificationFilter),
@@ -28,7 +28,7 @@ Sampler::Sampler(const SamplerDesc& desc) {
 		.padding2 = desc.Padding2,
 	};
 
-	mSamplerPtr = Resource<SDL_GPUSampler>(SDL_CreateGPUSampler(gpuDevice, &samplerCI), [device = gpuDevice](RefCounter<SDL_GPUSampler> type) mutable {
+	mSamplerPtr = Resource<SDL_GPUSampler>(SDL_CreateGPUSampler(gpuDevice, &samplerCI), [device = gpuDevice](RefCounted<SDL_GPUSampler> type) mutable {
 			Logger::Log("Deallocating Sampler");
 			SDL_WaitForGPUIdle(device);
 			SDL_ReleaseGPUSampler(device, type);

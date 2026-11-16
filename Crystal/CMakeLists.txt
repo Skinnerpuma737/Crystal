@@ -152,6 +152,8 @@ set(HEADERS
 	"include/entities/EntityHandler.hpp"
 	"include/entities/EntityInfo.hpp"
 	"include/entities/components/Hierarchy.hpp"
+	"include/entities/components/Transform.hpp"
+	"include/entities/systems/TransformSystem.hpp"
 )
 
 set(SOURCES
@@ -163,6 +165,7 @@ set(SOURCES
 	"src/contentHandlers/TextureHandler.cpp"
 	"src/contentHandlers/ShaderHandler.cpp"
 
+	"src/generic/RefCounter.cpp"
 	"src/generic/SubAllocator.cpp"
 	"src/generic/Logger.cpp"
 
@@ -182,6 +185,8 @@ set(SOURCES
 	"src/entities/EntityHandler.cpp"
 	"src/entities/Entity.cpp"
 	"src/entities/components/Hierarchy.cpp"
+	"src/entities/components/Transform.cpp"
+	"src/entities/systems/TransformSystem.cpp"
 )
 
 add_library(Crystal STATIC ${PROJECT_SOURCE_DIR}/${SOURCES} ${PROJECT_SOURCE_DIR}/${HEADERS})
