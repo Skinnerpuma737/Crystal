@@ -10,7 +10,6 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_events.h>
 
-#include "rendering/GraphicsContext.hpp"
 #include "generic/Logger.hpp"
 #include "Content.hpp"
 #include "entities/systems/TransformSystem.hpp"

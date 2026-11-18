@@ -34,7 +34,7 @@ void Renderer2D::Render() {
 		}
 		mSprites.push_back(entity);
 		mInstances.push_back({
-				.Transform = view.get<Transform>(entity).GetTransform(),
+				.Transform = glm::scale(view.get<Transform>(entity).GetTransform(),{sp.mDimensions.x,sp.mDimensions.y,1.0f}),
 				.SrcRect = sp.mSrcRect,
 				.Tint = sp.mTint,
 				});
@@ -45,7 +45,7 @@ void Renderer2D::Render() {
 	for (int i = mSprites.size() - 1; i >= 0; i--) {
 		if (mSprites[i].IsValid() && view.get<EntityInfo>(mSprites[i]).Enabled) {
 			auto [sp,transform] = view.get<Sprite, Transform>(mSprites[i]);
-			mInstances[i].Transform = transform.GetTransform();
+			mInstances[i].Transform = glm::scale(transform.GetTransform(),{sp.mDimensions.x,sp.mDimensions.y,1.0f});
 			mInstances[i].SrcRect = sp.mSrcRect;
 			mInstances[i].Tint = sp.mTint;
 			continue;

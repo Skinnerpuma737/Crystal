@@ -11,39 +11,28 @@ namespace Cry {
 		Sprite();
 
 		Sprite& SetDepth(const int& depth);
-		Sprite& SetPosition(const glm::vec2& position);
-		Sprite& SetRotation(const float& rotation);
-		Sprite& SetScale(const glm::vec2& scale);
+		Sprite& SetDimensions(const glm::vec2& scale);
 		Sprite& SetSrcRect(const glm::vec4& rect);
 		Sprite& SetTint(const glm::vec4& tint);
-		Sprite& SetTransform(const glm::mat4x4& transform);
 
 		Sprite& SetVertexShader(const AssetHandle<Shader>& shader);
 		Sprite& SetFragmentShader(const AssetHandle<Shader>& shader);
 		Sprite& SetTexture(const AssetHandle<Texture>& texture);
 
 		const int& GetDepth() const;
-		const glm::vec2& GetPosition() const;
-		const float& GetRotation() const;
-		const glm::vec2& GetScale() const;
+		const glm::vec2& GetDimensions() const;
 		const glm::vec4 GetSrcRect();
 		const glm::vec4& GetTint() const;
-		const glm::mat4x4& GetTransform() const;
 
 	private:
-		void CreateTransform();
-
 		friend class Renderer2D;
 		int mDepth;
 		
 		AssetHandle<Texture> mTexture;
 		AssetHandle<Shader> mVertexShader;
 		AssetHandle<Shader> mFragmentShader;
-		glm::vec2 mPosition;
-		float mRotation;
-		glm::vec2 mScale;
+		glm::vec2 mDimensions;
 		glm::vec4 mSrcRect;
-		glm::mat4x4 mTransform;
 		glm::vec4 mTint;
 
 		inline static bool sStateDirty = false;
