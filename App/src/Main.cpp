@@ -15,7 +15,8 @@ public:
 	Cry::Renderer2D* mRenderer = nullptr;
 	void Start() override {
 		Cry::Content::CreatePackage("./Content", "./p1.pack");
-		Cry::Content::CreatePackage("./Core", "./Core.pack");
+		//Cry::Content::CreatePackage("./Core", "./Core.pack");
+		Cry::Content::LoadPackageIndex("./Core.pack");
 		Cry::Content::LoadPackageIndex("./p1.pack");
 
 		mRenderer = new Cry::Renderer2D();
@@ -25,10 +26,12 @@ public:
 			.SetScale({1,1,1})
 			.SetRotation({0.8f,0.2f,0.0f});
 		sprite.AddComponent<Cry::Sprite>()
-			.SetTexture(Cry::Content::Load<Cry::Texture>("./Content/1.png"))
-			.SetVertexShader(Cry::Content::Load<Cry::Shader>("./Content/CoreSprite.vs"))
-			.SetFragmentShader(Cry::Content::Load<Cry::Shader>("./Content/CoreSprite.fs"))
+			.SetTexture(Cry::Content::Load<Cry::Texture>("./Content/1.png",1))
+			.SetVertexShader(Cry::Content::Load<Cry::Shader>("./Core/CoreSprite.vs"))
+			.SetFragmentShader(Cry::Content::Load<Cry::Shader>("./Core/CoreSprite.fs"))
 			.SetDimensions({256,256});
+
+
 
 		std::cout << static_cast<int>(Cry::Keys::A) << std::endl;
 	}
