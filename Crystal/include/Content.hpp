@@ -124,8 +124,8 @@ namespace Cry {
 		static void Release();
 
 		template<typename T>
-		inline static AssetHandle<T> Load(const std::string& path, const std::size_t& package = 0) {
-			return sContentPtr->LoadInternal<T>(path, package);
+		inline static AssetHandle<T> Load(const std::string& path) {
+			return sContentPtr->LoadInternal<T>(path);
 
 		}
 	private:
@@ -158,13 +158,9 @@ namespace Cry {
 		}
 
 		template<typename T>
-		inline AssetHandle<T> LoadInternal(const std::string& path, const std::size_t& package) {
-			if (package >= mNameToHandle.size() || package >= mPackageIndexes.size()) {
-				return AssetHandle<T>(0, nullptr);
-			}
-
-			const auto& nameIt = mNameToHandle[package].find(path);
-			if (nameIt != mNameToHandle[package].end()) {
+		inline AssetHandle<T> LoadInternal(const std::string& path) {
+			const auto& nameIt = mNameToHandle.find(path);
+			if (nameIt != mNameToHandle.end()) {
 				const auto& handleIt = mLoadedAssets.find(nameIt->second);
 				if (handleIt != mLoadedAssets.end()) {
 					if (!MatchCast<T>(handleIt->second.OutputType))
@@ -173,8 +169,17 @@ namespace Cry {
 				}
 			}
 
-			const PackageInfo& pkgInfo = mPackageIndexes[package];
-			const auto& pkgIt = pkgInfo.HandleMap.find(path);
+			PackageInfo pkgInfo;
+			std::string pkPath = "";
+			for (auto& [mount, pkg] : mPackageIndexes) {
+				if (path.starts_with(mount)) {
+					pkgInfo = pkg;
+					pkPath = path;
+					pkPath.erase(0,mount.length());
+					break;	
+				}
+			}
+			const auto& pkgIt = pkgInfo.HandleMap.find(pkPath);
 			if (pkgIt == pkgInfo.HandleMap.end()) {
 				return AssetHandle<T>(0,nullptr);
 			}
@@ -193,7 +198,7 @@ namespace Cry {
 				void* loadedAsset = handler->LoadAsset(input, asset.Size);
 				input.Close();
 
-				if (nameIt != mNameToHandle[package].end()) {
+				if (nameIt != mNameToHandle.end()) {
 					mLoadedAssets.emplace(nameIt->second,LoadedAssetInfo{
 						asset.Type,
 						std::type_index(typeid(T)), 
@@ -211,7 +216,7 @@ namespace Cry {
 					loadedAsset,
 				});
 
-				mNameToHandle[package].emplace(path,mHandleHead);
+				mNameToHandle.emplace(path,mHandleHead);
 				mHandleHead++;
 				return AssetHandle<T>(mHandleHead-1, mLoadedAssets.at(mHandleHead-1).ReferenceCounter);
 			}
@@ -233,8 +238,8 @@ namespace Cry {
 			void* LoadedAsset;
 		};
 
-		std::vector<PackageInfo> mPackageIndexes;	
-		std::vector<std::map<std::string, std::size_t>> mNameToHandle;
+		std::map<std::string,PackageInfo> mPackageIndexes;	
+		std::map<std::string, std::size_t> mNameToHandle;
 		std::map<std::size_t, LoadedAssetInfo> mLoadedAssets;
 		std::vector<std::unique_ptr<IContentHandler>> mContentHandlers;
 		std::size_t mHandleHead = 1;

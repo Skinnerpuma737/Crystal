@@ -1,5 +1,7 @@
 #include "Content.hpp"
 #include <algorithm>
+#include <regex>
+#include <stdexcept>
 #include "io/Stream.hpp"
 #include "io/File.hpp"
 
@@ -79,7 +81,12 @@ void Content::CreatePackage(const std::string& path, const std::string& out) {
 	offset = output.GetOffset();
 	
 	for (auto& [file, asset] : writtenFiles) {
+		if (path.back() != '/' && path.back() != '\\')
+			file.erase(0,path.length());
+		else
+			file.erase(0,path.length()-1);
 		std::replace(file.begin(), file.end(), '\\', '/');
+		//file = std::regex_replace(file,std::regex("\\.\\/"), "");
 		std::size_t length = file.length();
 
 		output.Write<std::size_t>(&length);
@@ -124,9 +131,22 @@ void Content::LoadPackageIndex(const std::string& path) {
 		pendingPackage.AssetIndex.push_back(asset);
 		delete[] entry;
 	}
+	
+	std::string mnt = path;
+	std::size_t ext = mnt.find_last_of('.');
 
-	sContentPtr->mPackageIndexes.push_back(pendingPackage);
-	sContentPtr->mNameToHandle.push_back({});
+	if (ext != std::string::npos) {
+		mnt.erase(ext,mnt.length());	
+	}
+
+	if (mnt.back() != ':')
+		mnt.push_back(':');
+	
+	if (sContentPtr->mPackageIndexes.find(mnt) != sContentPtr->mPackageIndexes.end()) {
+		throw std::runtime_error("Cannot mount to already mounted point");
+	}
+
+	sContentPtr->mPackageIndexes.emplace(mnt,pendingPackage);
 }
 
 void Content::RegisterContentHandler(std::unique_ptr<IContentHandler> handler) {

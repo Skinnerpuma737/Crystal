@@ -14,10 +14,10 @@ class Main : public Cry::Application {
 public:
 	Cry::Renderer2D* mRenderer = nullptr;
 	void Start() override {
-		Cry::Content::CreatePackage("./Content", "./p1.pack");
-		//Cry::Content::CreatePackage("./Core", "./Core.pack");
-		Cry::Content::LoadPackageIndex("./Core.pack");
-		Cry::Content::LoadPackageIndex("./p1.pack");
+		Cry::Content::CreatePackage("./Content/", "./content.pack");
+		Cry::Content::CreatePackage("./Core", "./core.pack");
+		Cry::Content::LoadPackageIndex("./core.pack");
+		Cry::Content::LoadPackageIndex("./content.pack");
 
 		mRenderer = new Cry::Renderer2D();
 		Cry::Entity sprite;
@@ -26,9 +26,9 @@ public:
 			.SetScale({1,1,1})
 			.SetRotation({0.8f,0.2f,0.0f});
 		sprite.AddComponent<Cry::Sprite>()
-			.SetTexture(Cry::Content::Load<Cry::Texture>("./Content/1.png",1))
-			.SetVertexShader(Cry::Content::Load<Cry::Shader>("./Core/CoreSprite.vs"))
-			.SetFragmentShader(Cry::Content::Load<Cry::Shader>("./Core/CoreSprite.fs"))
+			.SetTexture(Cry::Content::Load<Cry::Texture>("./content:/1.png"))
+			.SetVertexShader(Cry::Content::Load<Cry::Shader>("./core:/CoreSprite.vs"))
+			.SetFragmentShader(Cry::Content::Load<Cry::Shader>("./core:/CoreSprite.fs"))
 			.SetDimensions({256,256});
 
 
