@@ -15,6 +15,24 @@
 namespace Cry {
 	struct Sprite;
 	class Renderer2D {
+		class IRenderLayer {
+		friend class Renderer2D;
+		public:
+			IRenderLayer(AssetHandle<Shader> fragment, AssetHandle<Shader> vertex);
+			virtual ~IRenderLayer();
+
+			GraphicsPipeline& GetGraphicsPipeline() const;
+		protected:
+			virtual void SetupRenderData(const std::vector<Entity>& sprites) = 0;
+			virtual void BindRenderData(RenderPass& renderPass) = 0;
+		private:
+			std::uint32_t mFlags;
+
+			AssetHandle<Shader> mFragmentShader;
+			AssetHandle<Shader> mVertexShader;
+			GraphicsPipeline mPipeline;
+		};
+
 		struct StateHash {
 		public:
 			template<typename T, typename U>
@@ -25,7 +43,7 @@ namespace Cry {
 		};
 		struct FrameData  {
 			std::uint32_t StartInstance;
-			std::uint32_t Padding1;
+			std::uint32_t ShaderInstance;
 			std::uint32_t Padding2;
 			std::uint32_t Padding3;
 			glm::mat4x4 Projection;
@@ -52,6 +70,8 @@ namespace Cry {
 		std::vector<InstanceData> mInstances;
 		std::vector<Entity> mSprites;
 		std::vector<GraphicsState> mStateSwaps;
+
+		std::vector<std::unique_ptr<IRenderLayer>> mRenderLayers;
 		
 		std::map<std::pair<std::size_t,std::size_t>, GraphicsPipeline*> mCachedPipelineStates = {};
 

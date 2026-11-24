@@ -67,7 +67,9 @@ void Renderer2D::Render() {
 
 			return sp1.mDepth < sp2.mDepth;
 		});
-		mStateSwaps.clear();
+
+		
+		/*mStateSwaps.clear();
 		for (Entity entity : mSprites) {
 			Sprite& sp = view.get<Sprite>(entity);
 			if (mStateSwaps.empty()) {
@@ -101,14 +103,20 @@ void Renderer2D::Render() {
 				continue;
 			}
 
-			state.Count++;
-		}
+			state.Count++;*/
+		//}
 
 		Sprite::sStateDirty = false;
 	}
-
 	if (mInstances.size())
 		mInstanceBuffer.CopyData(mInstances.data(), mInstances.size()*sizeof(InstanceData),0,true);
+
+	for (std::uint32_t i = 0; i < mRenderLayers.size(); i++) {
+		auto& layer = mRenderLayers[i];
+		layer->mFlags = (1 << i);
+		layer->SetupRenderData(mSprites);
+	}
+	
 	mFrame.StartInstance = 0;
 	
 	mRenderPass.Begin();
@@ -116,6 +124,10 @@ void Renderer2D::Render() {
 	mRenderPass.BindUniformData<FrameData>(ShaderType::Fragment, &mFrame);
 	mRenderPass.BindUniformBuffer(ShaderType::Vertex, mInstanceBuffer);
 	mRenderPass.BindUniformBuffer(ShaderType::Fragment, mInstanceBuffer);
+	
+	for (auto& layer : mRenderLayers) {
+		mRenderPass.BindPipeline(layer->GetGraphicsPipeline());
+}
 
 	AssetHandle<Texture> boundTexture;
 	std::pair<std::size_t,std::size_t> boundPipeline = {0,0};
