@@ -127,7 +127,7 @@ void SpellSignSystem::Update() {
 		}
 		float scale = transform.GetScale().x;
 		scale += 10 * Cry::Time::DeltaTime();
-		if (scale > 100) {
+		if (scale > 7) {
 			scale = 100;
 			battle.Hide = true;
 		}
