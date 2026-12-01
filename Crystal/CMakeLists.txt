@@ -141,6 +141,8 @@ set(HEADERS
 	"include/generic/Logger.hpp"
 	"include/generic/Resource.hpp"
 
+	"include/math/Random.hpp"
+
 	"include/io/Stream.hpp"
 	"include/io/File.hpp"
 
@@ -176,6 +178,8 @@ set(SOURCES
 	"src/generic/RefCounter.cpp"
 	"src/generic/SubAllocator.cpp"
 	"src/generic/Logger.cpp"
+
+	"src/math/Random.cpp"
 
 	"src/io/Stream.cpp"
 	"src/io/File.cpp"

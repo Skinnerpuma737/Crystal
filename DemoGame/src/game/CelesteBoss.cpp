@@ -6,6 +6,7 @@
 #include "entities/ISystem.hpp"
 #include "entities/components/Transform.hpp"
 #include "entt/entity/entity.hpp"
+#include "glm/exponential.hpp"
 #include "glm/ext/quaternion_common.hpp"
 #include "glm/gtc/constants.hpp"
 #include "glm/trigonometric.hpp"
@@ -17,6 +18,7 @@ CelesteSystem::CelesteSystem() : Cry::ISystem(2) {}
 
 void CelesteSystem::Update() {
 	auto view = Cry::EntityHandler::GetView<Celeste, Cry::Sprite, Cry::Transform>();
+	auto transformView = Cry::EntityHandler::GetView<Cry::Transform>();
 	for (auto entity : view) {
 		auto [boss, sprite, transform] = view.get<Celeste, Cry::Sprite, Cry::Transform>(entity);
 
@@ -70,8 +72,64 @@ void CelesteSystem::Update() {
 				.SetTint({ 0.5, 0.5, 0.5, 0.0 });
 			boss.mSpellBackground = background;
 		}
+		if (boss.mPortrait == entt::null) {
+			Cry::Entity portrait;
+			portrait.AddComponent<Cry::Transform>().SetPosition({-2000,-2000,0});
+			portrait.AddComponent<Cry::Sprite>()
+				.SetTexture(Cry::Content::Load<Cry::Texture>("./content:/portrait.png"))
+				.SetDimensions({1135,1135})
+				.SetDepth(-99)
+				.SetTint({0.5,0.5,0.5,0.5});
+			boss.mPortrait = portrait;
+		}
 
 		transform.SetPosition(glm::mix(boss.mPrevPosition, boss.Position, Cry::Time::InterpolationFactor()));
+		boss.mAnimationTimer += Cry::Time::DeltaTime();
+		switch (boss.mSpritePose) {
+		case SpritePose::Standing: {
+
+			if (sprite.GetSrcRect().y > 0) {
+				if (boss.mAnimationTimer < 0.1F) {
+					break;
+				}
+				boss.mAnimationTimer = 0;
+				if (sprite.GetSrcRect().x > 0) {
+					sprite.SetSrcRect({ 0, 256, 256, 256 });
+					break;
+				}
+				sprite.SetSrcRect({ 0, 0, 256, 256 });
+			}
+			boss.mAnimationTimer = 0;
+			float xDirection = boss.Position.x - boss.mPrevPosition.x;
+			if (xDirection > 0.2) {
+				sprite.SetSrcRect({ 512, 0, 256, 256 });
+			} else if (xDirection < -0.2) {
+				sprite.SetSrcRect({ 256, 0, 256, 256 });
+			} else {
+				sprite.SetSrcRect({ 0, 0, 256, 256 });
+			}
+		} break;
+		case SpritePose::Attacking: {
+			if (boss.mAnimationTimer < 0.1F) {
+				break;
+			}
+			boss.mAnimationTimer = 0;
+			if (sprite.GetSrcRect().y < 256) {
+				sprite.SetSrcRect({ 0, 256, 256, 256 });
+				break;
+			}
+			sprite.SetSrcRect({ 256, 256, 256, 256 });
+		} break;
+		}
+
+		boss.mPortraitTimer += Cry::Time::DeltaTime() * 0.7;
+		Cry::Transform& portrait = transformView.get<Cry::Transform>(boss.mPortrait);
+		auto easing = [](const float& t) {
+			return 0.5f + (64 * glm::pow(t - 0.5, 7));
+		};
+		if (boss.mPortraitTimer > 1)
+			boss.mPortraitTimer = 1;
+		portrait.SetPosition(glm::mix(glm::vec3{1384,1498,0}, glm::vec3{-616,-502,0}, easing(boss.mPortraitTimer)));
 	}
 }
 
@@ -88,29 +146,24 @@ void CelesteSystem::FixedUpdate() {
 		auto [boss, sprite, transform] = view.get<Celeste, Cry::Sprite, Cry::Transform>(entity);
 		boss.mPrevPosition = boss.Position;
 
-		if (boss.mBattleSign == entt::null || boss.mSpellSign == entt::null || boss.mSpellBackground == entt::null) {
+		if (boss.mBattleSign == entt::null || boss.mSpellSign == entt::null || boss.mSpellBackground == entt::null || boss.mPortrait == entt::null) {
 			continue;
 		}
 
 		boss.Position = glm::vec3(384 + glm::sin(t) * 100, 650, 0);
-		if (glm::cos(t) > 0) {
-			sprite.SetSrcRect({ 0, 0, 128, 128 });
-		} else {
-			sprite.SetSrcRect({ 0, 0, -128, 128 });
-		}
 
 		SpellSign& spell = spellv.get<SpellSign>(boss.mSpellSign);
 		BattleSign& battle = battlev.get<BattleSign>(boss.mBattleSign);
 		Cry::Sprite& spellBackground = spritev.get<Cry::Sprite>(boss.mSpellBackground);
-						
 
 		spell.Target = boss.Position;
 		battle.Target = boss.Position;
 
 		if (t > glm::tau<float>() * 2 && t < glm::tau<float>() * 4) {
+			if (boss.mAi == AiStage::NonSpell1)
+				boss.mPortraitTimer = 0;
 			boss.mAi = AiStage::SpellCard1;
-		}
-		else if (t > glm::tau<float>() * 4.0) {
+		} else if (t > glm::tau<float>() * 4.0) {
 			boss.mAi = AiStage::NonSpell1;
 			spell.Capture = true;
 			battle.Capture = true;
@@ -120,12 +173,15 @@ void CelesteSystem::FixedUpdate() {
 		glm::vec4 tint = spellBackground.GetTint();
 		switch (boss.mAi) {
 		case AiStage::NonSpell1:
+			boss.mSpritePose = SpritePose::Standing;
 			tint.a -= (tint.a > 0 ? Cry::Time::FixedTimestep() : 0);
 			break;
 		case AiStage::SpellCard1:
 			spell.Hide = false;
 			battle.Hide = false;
 			tint.a += (tint.a < 1 ? Cry::Time::FixedTimestep() : 0);
+			boss.mSpritePose = SpritePose::Attacking;
+			
 			break;
 		}
 		spellBackground.SetTint(tint);

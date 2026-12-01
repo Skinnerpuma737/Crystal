@@ -7,17 +7,25 @@ enum class AiStage {
 	SpellCard1,
 	BossEnd,
 };
+enum class SpritePose {
+	Standing,
+	Attacking,
+};
 struct Celeste {
 public:
 	glm::vec3 Position{};
 private:
 	friend class CelesteSystem;
+	SpritePose mSpritePose{SpritePose::Standing};
 	AiStage mAi{AiStage::NonSpell1};
+	float mAnimationTimer{0};
+	float mPortraitTimer{1.0};
 	int mCounter{0};
 	int mHealth{100};
 	entt::entity mSpellSign{entt::null};
 	entt::entity mBattleSign{entt::null};
 	entt::entity mSpellBackground{entt::null};
+	entt::entity mPortrait{entt::null};
 	glm::vec3 mPrevPosition{};
 	bool mPlayerDiedThisCard{false};
 };

@@ -28,10 +28,11 @@ void Main::Start() {
 	Cry::EntityHandler::AddSystem(std::move(std::make_unique<CelesteSystem>()));
 	Cry::EntityHandler::AddSystem(std::move(std::make_unique<ScrollingSystem>()));
 	Cry::Entity enemy;
-	enemy.AddComponent<Cry::Transform>().SetPosition({ 384, 650, 0 }).SetScale({ 2, 2, 2 });
+	enemy.AddComponent<Cry::Transform>().SetPosition({ 384, 650, 0 }).SetScale({ 1, 1, 1 });
 	enemy.AddComponent<Cry::Sprite>()
 		.SetTexture(Cry::Content::Load<Cry::Texture>("./content:/celeste.png"))
-		.SetDimensions({ 128, 128 });
+		.SetDimensions({ 256, 256 })
+		.SetSrcRect({0,0,256,256 });
 	enemy.AddComponent<Celeste>().Position = { 384, 650, 0 };
 
 
