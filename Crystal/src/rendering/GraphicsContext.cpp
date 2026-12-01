@@ -1,7 +1,13 @@
 #include "rendering/GraphicsContext.hpp"
-#include <cassert>
-#include <SDL3/SDL_error.h>
+
+#include "SDL3/SDL_gpu.h"
+#include "SDL3/SDL_oldnames.h"
+#include "SDL3/SDL_video.h"
 #include "generic/Logger.hpp"
+
+#include <SDL3/SDL_error.h>
+#include <cassert>
+#include <cstdint>
 using namespace Cry;
 
 RefCounted<GraphicsContext> GraphicsContext::sGraphicsContextPtr = nullptr;
@@ -18,13 +24,12 @@ void GraphicsContext::Init() {
 		Logger::LogError(SDL_GetError());
 	}
 
-	mWindowPtr = SDL_CreateWindow("Crystal", 1280, 720, 0);
+	mWindowPtr = SDL_CreateWindow("Crystal", mWidth, mHeight, 0);
 
 	mGpuDevicePtr = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV, false, nullptr);
 	if (!mGpuDevicePtr) {
 		Logger::LogError(SDL_GetError());
 	}
-
 
 	SDL_ClaimWindowForGPUDevice(mGpuDevicePtr, mWindowPtr);
 }
@@ -42,7 +47,6 @@ void GraphicsContext::Release() {
 
 	SDL_ReleaseWindowFromGPUDevice(mGpuDevicePtr, mWindowPtr);
 
-
 	SDL_DestroyGPUDevice(mGpuDevicePtr);
 	SDL_DestroyWindow(mWindowPtr);
 	SDL_Quit();
@@ -59,15 +63,30 @@ RefCounted<SDL_GPUDevice> GraphicsContext::GetGpuDevicePtr() {
 SDL_GPUCommandBuffer* GraphicsContext::GetCommandBuffer() {
 	return SDL_AcquireGPUCommandBuffer(mGpuDevicePtr);
 }
-//todo rendertargets
-RefCounted<SDL_GPUTexture> GraphicsContext::GetActiveRenderTarget(SDL_GPUCommandBuffer* commandBuffer) {
+
+// todo rendertargets
+RefCounted<SDL_GPUTexture> GraphicsContext::GetActiveRenderTarget(
+	SDL_GPUCommandBuffer* commandBuffer) {
 	SDL_GPUTexture* texture = nullptr;
-	std::uint32_t width = 1280;
-	std::uint32_t height = 720;
-	SDL_WaitAndAcquireGPUSwapchainTexture(commandBuffer, mWindowPtr, &texture, &width, &height);
+	std::uint32_t w, h;
+	SDL_WaitAndAcquireGPUSwapchainTexture(commandBuffer, mWindowPtr, &texture, &w, &h);
 	return texture;
 }
 
 SDL_GPUTextureFormat Cry::GraphicsContext::GetSwapchainFormat() {
 	return SDL_GetGPUSwapchainTextureFormat(mGpuDevicePtr, mWindowPtr);
+}
+
+void GraphicsContext::SetWindowSize(
+	const int& width,
+	const int& height) {
+	SDL_WaitForGPUIdle(mGpuDevicePtr);
+	mWidth = static_cast<std::uint32_t>(width);
+	mHeight = static_cast<std::uint32_t>(height);
+	SDL_SetWindowResizable(mWindowPtr, true);
+	SDL_SyncWindow(mWindowPtr);
+	SDL_SetWindowSize(mWindowPtr, mWidth, mHeight);
+	SDL_SyncWindow(mWindowPtr);
+	SDL_SetWindowResizable(mWindowPtr, false);
+	SDL_SyncWindow(mWindowPtr);
 }

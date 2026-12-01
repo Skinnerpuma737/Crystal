@@ -1,4 +1,5 @@
 #include "rendering/resources/Sampler.hpp"
+
 #include "SDL3/SDL_gpu.h"
 #include "generic/Logger.hpp"
 #include "generic/RefCounter.hpp"
@@ -7,7 +8,8 @@
 
 using namespace Cry;
 
-Sampler::Sampler(const SamplerDesc& desc) {
+Sampler::Sampler(
+	const SamplerDesc& desc) {
 	RefCounted<SDL_GPUDevice> gpuDevice = GraphicsContext::GetGraphicsContextPtr()->GetGpuDevicePtr();
 
 	SDL_GPUSamplerCreateInfo samplerCI{
@@ -28,11 +30,12 @@ Sampler::Sampler(const SamplerDesc& desc) {
 		.padding2 = desc.Padding2,
 	};
 
-	mSamplerPtr = Resource<SDL_GPUSampler>(SDL_CreateGPUSampler(gpuDevice, &samplerCI), [device = gpuDevice](RefCounted<SDL_GPUSampler> type) mutable {
-			Logger::Log("Deallocating Sampler");
-			SDL_WaitForGPUIdle(device);
-			SDL_ReleaseGPUSampler(device, type);
-			});
+	mSamplerPtr = Resource<SDL_GPUSampler>(SDL_CreateGPUSampler(gpuDevice, &samplerCI),
+										   [device = gpuDevice](RefCounted<SDL_GPUSampler> type) mutable {
+											   Logger::Log("Deallocating Sampler");
+											   SDL_WaitForGPUIdle(device);
+											   SDL_ReleaseGPUSampler(device, type);
+										   });
 }
 
 Resource<SDL_GPUSampler> Sampler::GetSamplerPtr() {

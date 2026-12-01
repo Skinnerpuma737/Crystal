@@ -1,4 +1,5 @@
 #include "Init.hpp"
+
 #include "Content.hpp"
 #include "Timing.hpp"
 #include "entities/EntityHandler.hpp"
@@ -10,12 +11,14 @@ EntityHandler* Init::sEntityHandler = nullptr;
 Content* Init::sContentHandler = nullptr;
 GraphicsContext* Init::sGraphicsContext = nullptr;
 Updater* Init::sUpdater = nullptr;
+
 void Init::PreApplication() {
 	sEntityHandler = new EntityHandler();
 	sContentHandler = new Content();
 	sGraphicsContext = new GraphicsContext();
 	sUpdater = new Updater();
 	sGraphicsContext->Init();
+	Content::LoadPackageIndex("./core.pack");
 }
 
 void Init::Release() {

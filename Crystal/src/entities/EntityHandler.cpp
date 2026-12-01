@@ -32,20 +32,21 @@ bool EntityHandler::IsValid(const entt::entity& entity) {
 }
 
 void EntityHandler::Update() {
-	for (ISystem*& system : sEntityHandler->mSystems) {
+	for (auto& system : sEntityHandler->mSystems) {
 		system->Update();
 	}
 }
 
-void EntityHandler::AddSystem(ISystem* system) {
-	std::vector<ISystem*>& systems = sEntityHandler->mSystems;
-	systems.push_back(system);
+void EntityHandler::FixedUpdate() {
+	for (auto& system : sEntityHandler->mSystems) {
+		system->FixedUpdate();
+	}
+}
+
+void EntityHandler::AddSystem(std::unique_ptr<ISystem> system) {
+	std::vector<std::unique_ptr<ISystem>>& systems = sEntityHandler->mSystems;
+	systems.push_back(std::move(system));
 	std::sort(systems.begin(), systems.end(), [](auto& lhs, auto& rhs) {
 			return lhs->mExecutionPriority < rhs->mExecutionPriority;
 			});
-}
-
-void EntityHandler::RemoveSystem(ISystem* system) {
-	std::vector<ISystem*>& systems = sEntityHandler->sEntityHandler->mSystems;
-	systems.erase(std::find(systems.begin(), systems.end(), system));
 }

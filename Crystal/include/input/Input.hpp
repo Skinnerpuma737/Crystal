@@ -1,9 +1,12 @@
 #pragma once
 #include "SDL3/SDL_scancode.h"
+
 #include <functional>
+#include <map>
 #include <typeindex>
 #include <vector>
 #define SC(X) SDL_SCANCODE_##X
+
 namespace Cry {
 	enum class Keys {
 		Unknown = SC(UNKNOWN),
@@ -89,7 +92,7 @@ namespace Cry {
 		Delete = SC(DELETE),
 		End = SC(END),
 		PageDown = SC(PAGEDOWN),
-		
+
 		Right = SC(RIGHT),
 		Left = SC(LEFT),
 		Down = SC(DOWN),
@@ -127,34 +130,20 @@ namespace Cry {
 		RightAlt = SC(RALT),
 		RightSuper = SC(RGUI),
 	};
+
 	class Input {
 	public:
-		class BindingBase {
+		static void Update();
+		static bool IsKeyDown(
+			const Keys& key);
+		static bool IsKeyPressed(
+			const Keys& key);
+		static bool IsKeyReleased(
+			const Keys& key);
 
-		};
-	
-		class Action {
-		public:
-			Action(const std::type_index& actionType) : mActionType(actionType) {}	
-		private:
-			friend class Input;
-			std::vector<std::function<void(const Action& action)>> mOnValueChangedCallbacks;
-			virtual void Update() {
-				//Input& ref = *a;
-			};		
-			std::type_index mActionType;
-		};
-
-		class TestAction : public Action {
-		public:
-			TestAction() : Action(std::type_index(typeid(TestAction))) {}
-				
-			
-		};	
 	private:
-		void Test() {
-
-		}
-
+		inline static bool mPreviousStates[SDL_SCANCODE_COUNT];
+		inline static const bool* mKeyState{ nullptr };
+		inline static int sKeyStateCount{0};
 	};
-}
+} // namespace Cry

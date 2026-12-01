@@ -13,35 +13,48 @@ Logger::Logger() {
 	delete this;
 }
 
-void Logger::Log(const std::string& msg) {
-	if (!sLoggerPtr)
+void Logger::Log(
+	const std::string& msg) {
+	if (!sLoggerPtr) {
 		new Logger();
-	
+	}
+
 	std::unique_lock lock(sLoggerPtr->mPendingMutex);
 	sLoggerPtr->mPending.push("[INFO]: " + msg);
 }
 
-void Logger::LogWarning(const std::string& msg) {
-	if (!sLoggerPtr)
+void Logger::LogWarning(
+	const std::string& msg) {
+	if (!sLoggerPtr) {
 		new Logger();
+	}
 
 	std::unique_lock lock(sLoggerPtr->mPendingMutex);
 	sLoggerPtr->mPending.push("\033[33m[WARNING]: " + msg);
 }
 
-void Logger::LogError(const std::string& msg) {
-	if (!sLoggerPtr)
+void Logger::LogError(
+	const std::string& msg) {
+	if (!sLoggerPtr) {
 		new Logger();
+	}
 
 	std::unique_lock lock(sLoggerPtr->mPendingMutex);
-	sLoggerPtr->mPending.push("\033[0;31m[ERROR]: " + msg + " at " + std::stacktrace::current()[1].source_file() + ":" + std::to_string(std::stacktrace::current()[1].source_line()) + "");
+	sLoggerPtr->mPending.push("\033[0;31m[ERROR]: " +
+							  msg +
+							  " at " +
+							  std::stacktrace::current()[1].source_file() +
+							  ":" +
+							  std::to_string(std::stacktrace::current()[1].source_line()) +
+							  "");
 	lock.unlock();
 	Update();
 }
 
 void Logger::Update() {
-	if (!sLoggerPtr)
+	if (!sLoggerPtr) {
 		new Logger();
+	}
 
 	std::unique_lock lock(sLoggerPtr->mPendingMutex);
 	while (!sLoggerPtr->mPending.empty()) {

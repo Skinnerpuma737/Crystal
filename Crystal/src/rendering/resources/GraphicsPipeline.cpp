@@ -1,18 +1,22 @@
 #include "rendering/resources/GraphicsPipeline.hpp"
+
+#include "generic/Logger.hpp"
+#include "rendering/GraphicsContext.hpp"
+
 #include <SDL3/SDL_gpu.h>
 #include <cstdint>
-#include "rendering/GraphicsContext.hpp"
-#include "generic/Logger.hpp"
 
 using namespace Cry;
 
-GraphicsPipeline::GraphicsPipeline(const PipelineDesc& desc, RefCounted<GraphicsContext> context) {
+GraphicsPipeline::GraphicsPipeline(
+	const PipelineDesc& desc,
+	RefCounted<GraphicsContext> context) {
 	mGraphicsContextPtr = context;
-	if (!mGraphicsContextPtr)
+	if (!mGraphicsContextPtr) {
 		mGraphicsContextPtr = GraphicsContext::GetGraphicsContextPtr();
+	}
 
 	mGpuDevicePtr = mGraphicsContextPtr->GetGpuDevicePtr();
-
 
 	std::vector<SDL_GPUVertexAttribute> attributes;
 	attributes.reserve(desc.BufferLayout.size());
@@ -25,19 +29,17 @@ GraphicsPipeline::GraphicsPipeline(const PipelineDesc& desc, RefCounted<Graphics
 			.buffer_slot = 0,
 			.format = static_cast<SDL_GPUVertexElementFormat>(l),
 			.offset = offset,
-			});
+		});
 		location++;
 		offset += GetOffsetValue(l);
 	}
 
-	SDL_GPUVertexBufferDescription bufferDescs[1] = {
-		{
-			.slot = 0,
-			.pitch = offset,
-			.input_rate = static_cast<SDL_GPUVertexInputRate>(desc.InputRate),
-			.instance_step_rate = 0,
-		}
-	};
+	SDL_GPUVertexBufferDescription bufferDescs[1] = { {
+		.slot = 0,
+		.pitch = offset,
+		.input_rate = static_cast<SDL_GPUVertexInputRate>(desc.InputRate),
+		.instance_step_rate = 0,
+	} };
 
 	SDL_GPUColorTargetDescription colorDescs[1] = {};
 	colorDescs[0].blend_state = {
@@ -75,23 +77,23 @@ GraphicsPipeline::GraphicsPipeline(const PipelineDesc& desc, RefCounted<Graphics
 		}
 	};
 
-	mPipelinePtr = Resource<SDL_GPUGraphicsPipeline>(SDL_CreateGPUGraphicsPipeline(mGpuDevicePtr, &info), [device = mGpuDevicePtr](RefCounted<SDL_GPUGraphicsPipeline> type) mutable {
-			Logger::Log("Deallocating pipeline");
-			SDL_WaitForGPUIdle(device);
-			SDL_ReleaseGPUGraphicsPipeline(device, type);
-			});
+	mPipelinePtr =
+		Resource<SDL_GPUGraphicsPipeline>(SDL_CreateGPUGraphicsPipeline(mGpuDevicePtr, &info),
+										  [device = mGpuDevicePtr](RefCounted<SDL_GPUGraphicsPipeline> type) mutable {
+											  Logger::Log("Deallocating pipeline");
+											  SDL_WaitForGPUIdle(device);
+											  SDL_ReleaseGPUGraphicsPipeline(device, type);
+										  });
 }
 
-
-GraphicsPipeline::~GraphicsPipeline() {
-
-}
+GraphicsPipeline::~GraphicsPipeline() {}
 
 Resource<SDL_GPUGraphicsPipeline> GraphicsPipeline::GetPipelinePtr() const {
 	return mPipelinePtr;
 }
 
-std::uint32_t Cry::GraphicsPipeline::GetOffsetValue(BufferLayout layout) {
+std::uint32_t Cry::GraphicsPipeline::GetOffsetValue(
+	BufferLayout layout) {
 	constexpr std::uint32_t offsets[] = {
 		0,
 		sizeof(std::int32_t),
@@ -126,7 +128,7 @@ std::uint32_t Cry::GraphicsPipeline::GetOffsetValue(BufferLayout layout) {
 
 		sizeof(std::uint16_t) * 2,
 		sizeof(std::uint16_t) * 4,
-		
+
 		sizeof(std::int16_t) * 2,
 		sizeof(std::int16_t) * 4,
 
@@ -134,7 +136,7 @@ std::uint32_t Cry::GraphicsPipeline::GetOffsetValue(BufferLayout layout) {
 		sizeof(std::uint16_t) * 4,
 
 		sizeof(float),
-		sizeof(float)*2,
+		sizeof(float) * 2,
 	};
 
 	return offsets[static_cast<std::size_t>(layout)];

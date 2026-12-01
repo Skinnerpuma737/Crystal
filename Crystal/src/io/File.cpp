@@ -1,8 +1,11 @@
 #include "io/File.hpp"
+
 #include <SDL3/SDL_filesystem.h>
 using namespace Cry;
 
-void File::GlobDirectoryRecursive(const std::filesystem::path& path, std::vector<FileInfo>& filesOut) {
+void File::GlobDirectoryRecursive(
+	const std::filesystem::path& path,
+	std::vector<FileInfo>& filesOut) {
 	struct EnumerationContext {
 		std::vector<FileInfo>& FilesOut;
 		SDL_PathInfo Info;
@@ -23,7 +26,7 @@ void File::GlobDirectoryRecursive(const std::filesystem::path& path, std::vector
 			directoriesToSearch.push_back(pendingPath);
 			return SDL_EnumerationResult::SDL_ENUM_CONTINUE;
 		}
-		filesOut.push_back({pendingPath,info.size});
+		filesOut.push_back({ pendingPath, info.size });
 		return SDL_EnumerationResult::SDL_ENUM_CONTINUE;
 	};
 

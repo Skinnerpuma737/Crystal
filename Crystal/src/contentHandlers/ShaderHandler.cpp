@@ -5,6 +5,7 @@
 #include "rendering/resources/Shader.hpp"
 #include <SDL3_shadercross/SDL_shadercross.h>
 #include <cstdint>
+#include <cstdlib>
 using namespace Cry;
 
 ShaderHandler::ShaderHandler() : IContentHandler(1, typeid(Shader)) {}

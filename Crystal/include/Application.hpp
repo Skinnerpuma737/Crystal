@@ -1,4 +1,5 @@
 #pragma once
+
 namespace Cry {
 	/**
 	 * @brief
@@ -9,13 +10,13 @@ namespace Cry {
 	public:
 		Application();
 		virtual ~Application() = default;
-		
+
 		/**
-		 * @brief 
+		 * @brief
 		 * Starts the execution of the Application
 		 */
-		void Run();
-		
+		void         Run();
+
 		/**
 		 * @brief
 		 * Called on the first frame of execution
@@ -52,4 +53,4 @@ namespace Cry {
 		 */
 		virtual void Exit() {};
 	};
-}
+} // namespace Cry

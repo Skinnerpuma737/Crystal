@@ -3,7 +3,7 @@ project(Crystal LANGUAGES CXX C)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
-set(CMAKE_BINARY_DIR ${PROJECT_SOURCE_DIR}/out)
+#set(CMAKE_BINARY_DIR ${PROJECT_SOURCE_DIR}/out)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 #SET (CMAKE_C_COMPILER "m:/clang/bin/clang.exe" CACHE STRING "C compiler" FORCE)
@@ -60,7 +60,7 @@ endif(MSVC)
 FetchContent_Declare(
 	SDL3
 	GIT_REPOSITORY https://github.com/libsdl-org/SDL.git
-	GIT_TAG release-3.4.16
+	GIT_TAG release-3.4.20
 )
 
 FetchContent_Declare(
@@ -73,6 +73,12 @@ FetchContent_Declare(
 	SDL3_shadercross
 	GIT_REPOSITORY https://github.com/libsdl-org/SDL_shadercross.git
 	GIT_TAG 1ff05bec573988a98ef9e0260b4da44f512b8367
+)
+
+FetchContent_Declare(
+	SDL3_ttf
+	GIT_REPOSITORY https://github.com/libsdl-org/SDL_ttf.git
+	GIT_TAG release-3.2.2
 )
 
 FetchContent_Declare(
@@ -109,6 +115,7 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(SDL3)
 FetchContent_MakeAvailable(SDL3_image)
 FetchContent_MakeAvailable(SDL3_shadercross)
+FetchContent_MakeAvailable(SDL3_ttf)
 FetchContent_MakeAvailable(glm)
 FetchContent_MakeAvailable(entt)
 
@@ -173,6 +180,8 @@ set(SOURCES
 	"src/io/Stream.cpp"
 	"src/io/File.cpp"
 
+	"src/input/Input.cpp"
+
 	"src/rendering/GraphicsContext.cpp"
 	"src/rendering/RenderPass.cpp"
 	"src/rendering/resources/Buffer.cpp"
@@ -204,12 +213,14 @@ if (${CRYSTAL_STATIC})
 		SDL3::SDL3-static
 		SDL3_image::SDL3_image-static
 		SDL3_shadercross::SDL3_shadercross-static
+		SDL3_ttf::SDL3_ttf-static
 	)
 else()
 	set(SDL_LIBS 
 		SDL3::SDL3
 		SDL3_image::SDL3_image
 		SDL3_shadercross::SDL3_shadercross
+		SDL_ttf::SDL3_ttf-shared
 	)
 endif(${CRYSTAL_STATIC})
 
@@ -236,9 +247,9 @@ if (DOXYGEN_FOUND)
     set(DOXYGEN_EXTRACT_ALL       YES)
     set(DOXYGEN_JAVADOC_AUTOBRIEF YES)
     set(DOXYGEN_GENERATE_XML      YES)
-    set(DOXYGEN_XML_OUTPUT        ${CMAKE_CURRENT_BINARY_DIR}/docs/xml)
+	set(DOXYGEN_XML_OUTPUT        ${CMAKE_BINARY_DIR}/Docs/${PROJECT_NAME}/xml)
     set(DOXYGEN_GENERATE_HTML     YES)
-    set(DOXYGEN_HTML_OUTPUT       ${CMAKE_CURRENT_BINARY_DIR}/docs/html)
+	set(DOXYGEN_HTML_OUTPUT       ${CMAKE_BINARY_DIR}/Docs/${PROJECT_NAME}/html)
     set(DOXYGEN_HTML_DYNAMIC_SECTIONS YES)
     set(DOXYGEN_MARKDOWN_SUPPORT YES)
 	set(DOXYGEN_CREATE_SUBDIRS YES)
@@ -248,4 +259,10 @@ if (DOXYGEN_FOUND)
         ${PROJECT_SOURCE_DIR}/src
     )
 	message(STATUS "Generating Documention")
+	file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/Docs/${PROJECT_NAME}/html)
+	add_custom_command(TARGET Crystal PRE_BUILD
+		COMMAND ${DOXYGEN_EXECUTABLE} ${CMAKE_CURRENT_BINARY_DIR}/Doxyfile.docs
+		WORKING_DIRECTORY ${CMAKE_BINARY_DIR}/Docs/${PROJECT_NAME}
+		VERBATIM
+	)
 endif (DOXYGEN_FOUND)
