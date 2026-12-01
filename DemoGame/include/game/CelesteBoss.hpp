@@ -1,4 +1,5 @@
 #pragma once
+#include "entt/entity/entity.hpp"
 #include "glm/ext/vector_float3.hpp"
 #include <entities/ISystem.hpp>
 enum class AiStage {
@@ -16,6 +17,7 @@ private:
 	int mHealth{100};
 	entt::entity mSpellSign{entt::null};
 	entt::entity mBattleSign{entt::null};
+	entt::entity mSpellBackground{entt::null};
 	glm::vec3 mPrevPosition{};
 	bool mPlayerDiedThisCard{false};
 };

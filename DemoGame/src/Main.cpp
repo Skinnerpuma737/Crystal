@@ -34,14 +34,7 @@ void Main::Start() {
 		.SetDimensions({ 128, 128 });
 	enemy.AddComponent<Celeste>().Position = { 384, 650, 0 };
 
-	Cry::Entity background;
-	background.AddComponent<Cry::Transform>().SetPosition({ 384, 448, 0 });
-	background.AddComponent<Cry::Sprite>()
-		.SetTexture(Cry::Content::Load<Cry::Texture>("./content:/spellcard_background.png"))
-		.SetDimensions({ 768, 896 })
-		.SetDepth(-100)
-		.SetTint({ 0.5, 0.5, 0.5, 1.0 });
-	background.SetEnabled(false);
+
 	Cry::Entity spellbar;
 	spellbar.AddComponent<Cry::Transform>().SetPosition(glm::vec3{ 768, 896, 0 } - glm::vec3{ 150, 64, 0 });
 	spellbar.AddComponent<Cry::Sprite>()

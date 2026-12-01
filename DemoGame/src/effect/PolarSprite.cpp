@@ -70,6 +70,7 @@ void SpellSignSystem::Update() {
 			transform.SetScale({ 0, 0, 0 });
 			transform.SetPosition(spell.Target);
 			spell.mTime = 0;
+			spell.Capture = false;
 			continue;
 		}
 
@@ -111,6 +112,7 @@ void SpellSignSystem::Update() {
 			battle.mTime = 0;
 			transform.SetScale({ 0, 0, 0 });
 			transform.SetPosition(battle.Target);
+			battle.Capture = false;
 			continue;
 		}
 
