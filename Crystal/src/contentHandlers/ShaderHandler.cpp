@@ -6,6 +6,7 @@
 #include <SDL3_shadercross/SDL_shadercross.h>
 #include <cstdint>
 #include <cstdlib>
+#include <ostream>
 using namespace Cry;
 
 ShaderHandler::ShaderHandler() : IContentHandler(1, typeid(Shader)) {}
@@ -41,7 +42,6 @@ void ShaderHandler::PackageFile(Stream& input, Stream& output, const std::string
 		.StorageTextureCount = meta->resource_info.num_storage_textures,
 		.UniformBufferCount = meta->resource_info.num_uniform_buffers,
 	};
-
 	output.Write<Info>(&info);
 	output.Write(spv, size);
 	delete[] hlsl;

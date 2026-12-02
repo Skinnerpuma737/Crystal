@@ -26,7 +26,7 @@ void GraphicsContext::Init() {
 
 	mWindowPtr = SDL_CreateWindow("Crystal", mWidth, mHeight, 0);
 
-	mGpuDevicePtr = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV, false, nullptr);
+	mGpuDevicePtr = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV, true, nullptr);
 	if (!mGpuDevicePtr) {
 		Logger::LogError(SDL_GetError());
 	}

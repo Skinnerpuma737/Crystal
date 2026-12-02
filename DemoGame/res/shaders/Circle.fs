@@ -1,4 +1,4 @@
-cbuffer FrameData : register( b0, space1 ) {
+cbuffer FrameData : register( b0, space3 ) {
 	uint StartInstance;
 	uint ShaderInstance;
 	uint2 Padding;

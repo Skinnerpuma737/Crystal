@@ -49,7 +49,7 @@ void PolarShaderLayer::UpdateRenderData(
 
 void PolarShaderLayer::BindRenderData(
 	Cry::RenderPass& renderPass) {
-	renderPass.BindUniformBuffer(Cry::ShaderType::Fragment, mDataBuffer);
+	renderPass.BindUniformBuffer(Cry::ShaderType::Fragment, mDataBuffer, 0);
 }
 
 SpellSignSystem::SpellSignSystem() : Cry::ISystem(-10) {}

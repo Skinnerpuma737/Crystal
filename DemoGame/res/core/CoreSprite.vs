@@ -1,6 +1,7 @@
 cbuffer FrameData : register( b0, space1 ) {
 	uint StartInstance;
-	uint3 Padding;
+	uint StartShader
+	uint2 Padding;
 	float4x4 Projection;
 	float4x4 View;
 }

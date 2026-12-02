@@ -205,12 +205,11 @@ void Renderer2D::Render() {
 
 	mFrame.StartInstance = 0;
 
+
+
 	mRenderPass.Begin();
 	// mRenderPass.BindUniformData<FrameData>(ShaderType::Vertex, &mFrame);
 	// mRenderPass.BindUniformData<FrameData>(ShaderType::Fragment, &mFrame);
-	mRenderPass.BindUniformBuffer(ShaderType::Vertex, mInstanceBuffer);
-	mRenderPass.BindUniformBuffer(ShaderType::Fragment, mInstanceBuffer);
-
 	AssetHandle<Texture> boundTexture;
 	std::pair<std::size_t, std::size_t> boundPipeline = { 0, 0 };
 	for (GraphicsState& state : mStateSwaps) {
@@ -221,6 +220,9 @@ void Renderer2D::Render() {
 		if (boundPipeline != state.PipelineID) {
 			mRenderPass.BindPipeline(*state.Pipeline);
 		}
+		mRenderPass.BindUniformBuffer(ShaderType::Vertex, mInstanceBuffer);
+		//mRenderPass.BindUniformBuffer(ShaderType::Fragment, mInstanceBuffer);
+
 		if (state.Layer) {
 			mFrame.ShaderInstance = state.Layer->mShaderInstance;
 			state.Layer->mShaderInstance += state.Count;
