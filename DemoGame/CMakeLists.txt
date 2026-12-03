@@ -24,6 +24,7 @@ set(HEADERS
 	"include/effect/Scrolling.hpp"
 
 	"include/game/CelesteBoss.hpp"
+	"include/game/Bullet.hpp"
 
 )
 
@@ -34,6 +35,7 @@ set(SOURCES
 	"src/effect/Scrolling.cpp"
 
 	"src/game/CelesteBoss.cpp"
+	"src/game/Bullet.cpp"
 )
 
 add_compile_options(-fsanitize=address)

@@ -5,6 +5,7 @@
 #include "effect/Scrolling.hpp"
 #include "entities/Entity.hpp"
 #include "entities/EntityHandler.hpp"
+#include "game/Bullet.hpp"
 #include "game/CelesteBoss.hpp"
 #include "rendering/RenderPass.hpp"
 
@@ -27,6 +28,7 @@ void Main::Start() {
 	Cry::EntityHandler::AddSystem(std::move(std::make_unique<SpellSignSystem>()));
 	Cry::EntityHandler::AddSystem(std::move(std::make_unique<CelesteSystem>()));
 	Cry::EntityHandler::AddSystem(std::move(std::make_unique<ScrollingSystem>()));
+	Cry::EntityHandler::AddSystem(std::move(std::make_unique<BulletSystem>()));
 	Cry::Entity enemy;
 	enemy.AddComponent<Cry::Transform>().SetPosition({ 384, 650, 0 }).SetScale({ 1, 1, 1 });
 	enemy.AddComponent<Cry::Sprite>()
@@ -41,7 +43,7 @@ void Main::Start() {
 	spellbar.AddComponent<Cry::Sprite>()
 		.SetTexture(Cry::Content::Load<Cry::Texture>("./content:/spell_bar.png"))
 		.SetDimensions({ 300, 64 })
-		.SetDepth(1000);
+		.SetDepth(10000);
 	{
 		Cry::Entity b1;
 		b1.AddComponent<Cry::Transform>().SetScale({ 3, 3, 3 }).SetPosition({384,0,0});

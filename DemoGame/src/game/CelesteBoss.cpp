@@ -6,6 +6,7 @@
 #include "entities/ISystem.hpp"
 #include "entities/components/Transform.hpp"
 #include "entt/entity/entity.hpp"
+#include "game/Bullet.hpp"
 #include "glm/exponential.hpp"
 #include "glm/ext/quaternion_common.hpp"
 #include "glm/gtc/constants.hpp"
@@ -13,6 +14,7 @@
 #include "rendering/Sprite.hpp"
 
 #include <entities/Entity.hpp>
+#include <stdexcept>
 
 CelesteSystem::CelesteSystem() : Cry::ISystem(2) {}
 
@@ -74,12 +76,12 @@ void CelesteSystem::Update() {
 		}
 		if (boss.mPortrait == entt::null) {
 			Cry::Entity portrait;
-			portrait.AddComponent<Cry::Transform>().SetPosition({-2000,-2000,0});
+			portrait.AddComponent<Cry::Transform>().SetPosition({ -2000, -2000, 0 });
 			portrait.AddComponent<Cry::Sprite>()
 				.SetTexture(Cry::Content::Load<Cry::Texture>("./content:/portrait.png"))
-				.SetDimensions({1135,1135})
+				.SetDimensions({ 1135, 1135 })
 				.SetDepth(-99)
-				.SetTint({0.5,0.5,0.5,0.5});
+				.SetTint({ 0.5, 0.5, 0.5, 0.5 });
 			boss.mPortrait = portrait;
 		}
 
@@ -125,15 +127,18 @@ void CelesteSystem::Update() {
 		boss.mPortraitTimer += Cry::Time::DeltaTime() * 0.7;
 		Cry::Transform& portrait = transformView.get<Cry::Transform>(boss.mPortrait);
 		auto easing = [](const float& t) {
-			return 0.5f + (64 * glm::pow(t - 0.5, 7));
+			return 0.5F + (64 * glm::pow(t - 0.5, 7));
 		};
-		if (boss.mPortraitTimer > 1)
+		if (boss.mPortraitTimer > 1) {
 			boss.mPortraitTimer = 1;
-		portrait.SetPosition(glm::mix(glm::vec3{1384,1498,0}, glm::vec3{-616,-502,0}, easing(boss.mPortraitTimer)));
+		}
+		portrait.SetPosition(
+			glm::mix(glm::vec3{ 1384, 1498, 0 }, glm::vec3{ -616, -502, 0 }, easing(boss.mPortraitTimer)));
 	}
 }
 
 float t = 0;
+int counter = 0;
 
 void CelesteSystem::FixedUpdate() {
 	auto view = Cry::EntityHandler::GetView<Celeste, Cry::Sprite, Cry::Transform>();
@@ -141,12 +146,31 @@ void CelesteSystem::FixedUpdate() {
 	auto battlev = Cry::EntityHandler::GetView<BattleSign>();
 
 	auto spritev = Cry::EntityHandler::GetView<Cry::Sprite>();
+
+	auto bView = Cry::EntityHandler::GetView<Bullet>();
+	counter++;
+	auto GetBullet = [&]() -> Bullet& {
+		for (auto entity : bView) {
+			Bullet& bullet = bView.get<Bullet>(entity);
+			if (bullet.Enabled) {
+				continue;
+			}
+			bullet.Fade = 3;
+			bullet.Enabled = true;
+			return bullet;
+		}
+		throw std::runtime_error("out of bullets");
+	};
+
 	t += Cry::Time::FixedTimestep();
 	for (auto entity : view) {
 		auto [boss, sprite, transform] = view.get<Celeste, Cry::Sprite, Cry::Transform>(entity);
 		boss.mPrevPosition = boss.Position;
 
-		if (boss.mBattleSign == entt::null || boss.mSpellSign == entt::null || boss.mSpellBackground == entt::null || boss.mPortrait == entt::null) {
+		if (boss.mBattleSign == entt::null ||
+			boss.mSpellSign == entt::null ||
+			boss.mSpellBackground == entt::null ||
+			boss.mPortrait == entt::null) {
 			continue;
 		}
 
@@ -160,15 +184,18 @@ void CelesteSystem::FixedUpdate() {
 		battle.Target = boss.Position;
 
 		if (t > glm::tau<float>() * 2 && t < glm::tau<float>() * 4) {
-			if (boss.mAi == AiStage::NonSpell1)
+			if (boss.mAi == AiStage::NonSpell1) {
 				boss.mPortraitTimer = 0;
+			}
 			boss.mAi = AiStage::SpellCard1;
+
 		} else if (t > glm::tau<float>() * 4.0) {
 			boss.mAi = AiStage::NonSpell1;
 			spell.Capture = true;
 			battle.Capture = true;
 			t = 0;
 		}
+		
 
 		glm::vec4 tint = spellBackground.GetTint();
 		switch (boss.mAi) {
@@ -181,7 +208,16 @@ void CelesteSystem::FixedUpdate() {
 			battle.Hide = false;
 			tint.a += (tint.a < 1 ? Cry::Time::FixedTimestep() : 0);
 			boss.mSpritePose = SpritePose::Attacking;
-			
+
+
+			if (counter % 4 == 0) {
+				float radians = (glm::pi<float>()/10) * (counter%20/2.0f) + glm::pi<float>();
+				glm::vec2 dir = {glm::cos(radians), glm::sin(radians)};
+				Bullet& bullet = GetBullet();
+				bullet.Position = boss.Position - glm::vec3({0,128,0});
+				bullet.Velocity = dir * static_cast<float>((counter%20/2.0f)+1) * 30.0f;
+				bullet.Scale = 0.5f;
+			}
 			break;
 		}
 		spellBackground.SetTint(tint);

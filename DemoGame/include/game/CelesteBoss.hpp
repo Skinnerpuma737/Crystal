@@ -35,6 +35,7 @@ public:
 	CelesteSystem();
 	virtual void Update() override;
 	virtual void FixedUpdate() override;
+	int SpriteOrder{0};
 private:
 
 };
