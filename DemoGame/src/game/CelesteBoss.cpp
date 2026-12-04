@@ -11,9 +11,11 @@
 #include "glm/ext/quaternion_common.hpp"
 #include "glm/gtc/constants.hpp"
 #include "glm/trigonometric.hpp"
+#include "input/Input.hpp"
 #include "rendering/Sprite.hpp"
 
 #include <entities/Entity.hpp>
+#include <math/Random.hpp>
 #include <stdexcept>
 
 CelesteSystem::CelesteSystem() : Cry::ISystem(2) {}
@@ -103,9 +105,9 @@ void CelesteSystem::Update() {
 			}
 			boss.mAnimationTimer = 0;
 			float xDirection = boss.Position.x - boss.mPrevPosition.x;
-			if (xDirection > 0.2) {
+			if (xDirection > 0.4) {
 				sprite.SetSrcRect({ 512, 0, 256, 256 });
-			} else if (xDirection < -0.2) {
+			} else if (xDirection < -0.4) {
 				sprite.SetSrcRect({ 256, 0, 256, 256 });
 			} else {
 				sprite.SetSrcRect({ 0, 0, 256, 256 });
@@ -157,10 +159,34 @@ void CelesteSystem::FixedUpdate() {
 			}
 			bullet.Fade = 3;
 			bullet.Enabled = true;
+			bullet.Type = 0;
+			bullet.Color = 0;
 			return bullet;
 		}
 		throw std::runtime_error("out of bullets");
 	};
+
+	auto ChooseTarget = [](const glm::vec3 current, const glm::vec3& target) {
+		float jumpLength = Cry::Random::GetFloat(50, 250);
+
+		glm::vec3 dir = { (current.x < target.x) * 2 - 1, Cry::Random::GetFloat(-1.0, 1.0), 0 };
+		dir = glm::normalize(dir) * jumpLength;
+
+		if (current.x + dir.x < 64 || current.x + dir.x > 704) {
+			dir.x = -dir.x;
+		}
+
+		if (current.y + dir.y < 650) {
+			dir.y = glm::abs(dir.y);
+		}
+		if (current.y + dir.y > 832) {
+			dir.y = -dir.y;
+		}
+
+		return current + dir;
+	};
+
+	constexpr glm::vec2 UMBRELLA{ 20, -100 };
 
 	t += Cry::Time::FixedTimestep();
 	for (auto entity : view) {
@@ -174,7 +200,9 @@ void CelesteSystem::FixedUpdate() {
 			continue;
 		}
 
-		boss.Position = glm::vec3(384 + glm::sin(t) * 100, 650, 0);
+		// boss.Position = glm::vec3(384 + glm::sin(t) * 100, 650, 0);
+		boss.mCounter++;
+		boss.Position = glm::mix(boss.Position, boss.Target, Cry::Time::FixedTimestep());
 
 		SpellSign& spell = spellv.get<SpellSign>(boss.mSpellSign);
 		BattleSign& battle = battlev.get<BattleSign>(boss.mBattleSign);
@@ -183,7 +211,7 @@ void CelesteSystem::FixedUpdate() {
 		spell.Target = boss.Position;
 		battle.Target = boss.Position;
 
-		if (t > glm::tau<float>() * 2 && t < glm::tau<float>() * 4) {
+		/*if (t > glm::tau<float>() * 2 && t < glm::tau<float>() * 4) {
 			if (boss.mAi == AiStage::NonSpell1) {
 				boss.mPortraitTimer = 0;
 			}
@@ -194,30 +222,131 @@ void CelesteSystem::FixedUpdate() {
 			spell.Capture = true;
 			battle.Capture = true;
 			t = 0;
+		}*/
+
+		/*if (t > 0) {
+			boss.mPortraitTimer = 0;
+			boss.mCounter = -100;
+			t = 0;
+		}*/
+
+		if (Cry::Input::IsKeyPressed(Cry::Keys::A)) {
+			boss.mAi = static_cast<AiStage>(static_cast<int>(boss.mAi) + 1);
+			boss.mCounter = -100;
+			boss.mPortraitTimer = 0;
+			boss.mSpritePose = SpritePose::Standing;
 		}
-		
 
 		glm::vec4 tint = spellBackground.GetTint();
 		switch (boss.mAi) {
 		case AiStage::NonSpell1:
 			boss.mSpritePose = SpritePose::Standing;
 			tint.a -= (tint.a > 0 ? Cry::Time::FixedTimestep() : 0);
+
+			if (counter % 200 == 0) {
+				counter = 0;
+				boss.Target = ChooseTarget(boss.Position, { 384, 0, 0 });
+			}
+
+			if (counter % 6 == 0) {
+				for (int i = 0; i < 6; i++) {
+					float radians = (glm::tau<float>() / 6.0F) * i;
+					radians += boss.mAi1;
+					glm::vec2 dir = { glm::cos(radians), glm::sin(radians) };
+
+					Bullet& bullet = GetBullet();
+					bullet.Position =
+						glm::vec2(boss.Position) + dir * glm::sin((counter / 200.0F) * glm::tau<float>()) * 200.0F;
+					bullet.Velocity = dir * 150.0F * ((counter + 100) / 200.0F);
+					bullet.Color = 3 + i;
+					bullet.Scale = 0.5F;
+				}
+
+				boss.mAi1 += 0.1F;
+			}
+
 			break;
 		case AiStage::SpellCard1:
 			spell.Hide = false;
 			battle.Hide = false;
 			tint.a += (tint.a < 1 ? Cry::Time::FixedTimestep() : 0);
-			boss.mSpritePose = SpritePose::Attacking;
 
-
-			if (counter % 4 == 0) {
-				float radians = (glm::pi<float>()/10) * (counter%20/2.0f) + glm::pi<float>();
-				glm::vec2 dir = {glm::cos(radians), glm::sin(radians)};
-				Bullet& bullet = GetBullet();
-				bullet.Position = boss.Position - glm::vec3({0,128,0});
-				bullet.Velocity = dir * static_cast<float>((counter%20/2.0f)+1) * 30.0f;
-				bullet.Scale = 0.5f;
+			if (boss.mCounter % 300 == 0) {
+				boss.mSpritePose = SpritePose::Standing;
+				boss.Target = ChooseTarget(boss.Position, { 384, 0, 0 });
+				boss.mCounter = 0;
 			}
+
+			if (boss.mCounter < 100) {
+				break;
+			}
+
+			if (boss.mCounter == 100) {
+				boss.mSpritePose = SpritePose::Attacking;
+				for (int i = 0; i < 128; i++) {
+					float radians = (glm::tau<float>() / 16.0F) * i;
+					radians += Cry::Random::GetFloat(-0.4, 0.4);
+					glm::vec2 dir = { glm::cos(radians), glm::sin(radians) };
+
+					Bullet& bullet = GetBullet();
+					bullet.Position = glm::vec2(boss.Position) + UMBRELLA;
+					bullet.Velocity = dir * Cry::Random::GetFloat(0.5, 1.5) * 150.0F;
+					bullet.Color = i;
+					bullet.Scale = 0.5F;
+				}
+			}
+
+			if (boss.mCounter > 140 && boss.mCounter % 7 == 0) {
+				for (int i = -3; i < 4; i++) {
+					glm::vec2 dir = glm::normalize(glm::vec2(384, 0) - (glm::vec2(boss.Position) + UMBRELLA));
+					float rad = glm::atan(dir.y, dir.x);
+					rad += i * 0.4F + 0.1 * glm::sin(boss.mCounter / 49.0F * 3);
+					dir = { glm::cos(rad), glm::sin(rad) };
+
+					Bullet& bullet = GetBullet();
+					bullet.Position = glm::vec2(boss.Position) + UMBRELLA;
+					bullet.Velocity = dir * 400.0F;
+					bullet.Color = 5;
+					bullet.Type = 2;
+					bullet.Scale = 0.5F;
+				}
+			}
+			break;
+		case AiStage::NonSpell2:
+			tint.a -= (tint.a > 0 ? Cry::Time::FixedTimestep() : 0);
+
+			if (counter % 200 == 0) {
+				counter = 0;
+				if (boss.mAi2 > 0)
+					boss.mAi2 = -0.3;
+				else
+					boss.mAi2 = 0.3;
+				boss.Target = ChooseTarget(boss.Position, { 384, 0, 0 });
+			}
+			if (counter < 0)
+				counter = 0;
+			if (counter % 6 == 0) {
+				for (int i = 0; i < 7; i++) {
+					float radians = (glm::tau<float>() / 7.0F) * i;
+					radians += boss.mAi1;
+					glm::vec2 dir = { glm::cos(radians), glm::sin(radians) };
+
+					Bullet& bullet = GetBullet();
+					bullet.Position =
+						glm::vec2(boss.Position) + dir * glm::sin((counter / 200.0F) * glm::tau<float>()) * 200.0F;
+					bullet.Velocity = dir * 150.0F * ((counter + 100) / 200.0F);
+					bullet.Color = 3 + i;
+					bullet.Scale = 0.5F;
+
+					bullet.Ai = BulletAI::Curve;
+					bullet.Ai1 = boss.mAi2;
+					bullet.Ai2 = 4;
+				}
+
+				boss.mAi1 += 0.1F;
+			}
+			break;
+		default:
 			break;
 		}
 		spellBackground.SetTint(tint);

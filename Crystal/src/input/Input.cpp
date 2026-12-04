@@ -4,15 +4,16 @@
 #include "SDL3/SDL_stdinc.h"
 
 #include <cinttypes>
+#include <iostream>
 using namespace Cry;
 
 void Input::Update() {
 	int count;
+	
+	SDL_memcpy(mPreviousStates, mKeyState, sKeyStateCount);
 	const bool* state = SDL_GetKeyboardState(&count);
-	if (mKeyState) {
-		SDL_memcpy(&mPreviousStates, mKeyState, sKeyStateCount);
-	}
-	mKeyState = state;
+	
+	SDL_memcpy(mKeyState, state, count);
 	sKeyStateCount = count;
 }
 
@@ -23,6 +24,7 @@ bool Input::IsKeyDown(
 
 bool Input::IsKeyPressed(
 	const Keys& key) {
+	std::cout << mPreviousStates[static_cast<std::uint32_t>(key)] << "," << mKeyState[static_cast<std::uint32_t>(key)] << "\n";
 	return !mPreviousStates[static_cast<std::uint32_t>(key)] && mKeyState[static_cast<std::uint32_t>(key)];
 }
 

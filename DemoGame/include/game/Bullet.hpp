@@ -5,6 +5,7 @@
 #include "glm/ext/vector_float3.hpp"
 enum class BulletAI {
 	Straight,
+	Curve,
 };
 struct Bullet {
 private:
@@ -19,6 +20,8 @@ public:
 	float Scale{1};
 	float Fade{0};
 	int Depth{0};
+	float Ai1{0};
+	float Ai2{0};
 	std::uint8_t Color{};
 	std::uint8_t Type{};
 	bool Enabled{false};

@@ -35,7 +35,9 @@ void Main::Start() {
 		.SetTexture(Cry::Content::Load<Cry::Texture>("./content:/celeste.png"))
 		.SetDimensions({ 256, 256 })
 		.SetSrcRect({0,0,256,256 });
-	enemy.AddComponent<Celeste>().Position = { 384, 650, 0 };
+	Celeste& celeste = enemy.AddComponent<Celeste>();
+	celeste.Position = { 384, 650, 0 };
+	celeste.Target = {384,650,0};
 
 
 	Cry::Entity spellbar;

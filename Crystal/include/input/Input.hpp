@@ -143,7 +143,7 @@ namespace Cry {
 
 	private:
 		inline static bool mPreviousStates[SDL_SCANCODE_COUNT];
-		inline static const bool* mKeyState{ nullptr };
+		inline static bool mKeyState[SDL_SCANCODE_COUNT];
 		inline static int sKeyStateCount{0};
 	};
 } // namespace Cry

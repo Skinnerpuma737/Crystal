@@ -6,6 +6,7 @@
 #include "entities/EntityHandler.hpp"
 #include "entities/ISystem.hpp"
 #include "entities/components/Transform.hpp"
+#include "glm/gtc/constants.hpp"
 #include "glm/trigonometric.hpp"
 #include "rendering/Sprite.hpp"
 #include "rendering/resources/Texture.hpp"
@@ -41,7 +42,8 @@ void BulletSystem::Update() {
 			float scale = bullet.Scale * (1 + bullet.Fade);
 			float alpha = (1 - bullet.Fade);
 			transform.SetScale({ scale,scale,scale });
-			sprite.SetTint(glm::vec4{1,1,1,alpha});
+			sprite.SetTint({1,1,1,alpha});
+			sprite.SetSrcRect({bullet.Color*72, bullet.Type*72,72,72});
 		}
 	}
 }
@@ -63,8 +65,25 @@ void BulletSystem::FixedUpdate() {
 		switch (bullet.Ai) {
 		case BulletAI::Straight:
 			bullet.Position += bullet.Velocity * Cry::Time::FixedTimestep();
-			bullet.Rotation = glm::atan(bullet.Velocity.y, bullet.Velocity.x);
+			bullet.Rotation = glm::atan(bullet.Velocity.y, bullet.Velocity.x) - glm::half_pi<float>();
 			break;
+		case BulletAI::Curve:
+			float mag = glm::length(bullet.Velocity);
+			bullet.Velocity = glm::normalize(bullet.Velocity);
+			float angle = glm::atan(bullet.Velocity.y,bullet.Velocity.x);
+			angle += bullet.Ai1 * Cry::Time::FixedTimestep();
+
+			bullet.Velocity = glm::vec2(glm::cos(angle),glm::sin(angle)) * mag;
+			
+			bullet.Position += bullet.Velocity * Cry::Time::FixedTimestep();
+			bullet.Rotation = glm::atan(bullet.Velocity.y, bullet.Velocity.x) - glm::half_pi<float>();
+			
+
+			bullet.Ai2 -= Cry::Time::FixedTimestep();
+			if (bullet.Ai2 < 0)
+				bullet.Ai = BulletAI::Straight;
+			break;
+
 		}
 	}
 }

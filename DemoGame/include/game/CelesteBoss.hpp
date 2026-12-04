@@ -5,6 +5,7 @@
 enum class AiStage {
 	NonSpell1,
 	SpellCard1,
+	NonSpell2,
 	BossEnd,
 };
 enum class SpritePose {
@@ -14,6 +15,7 @@ enum class SpritePose {
 struct Celeste {
 public:
 	glm::vec3 Position{};
+	glm::vec3 Target{};
 private:
 	friend class CelesteSystem;
 	SpritePose mSpritePose{SpritePose::Standing};
@@ -22,6 +24,11 @@ private:
 	float mPortraitTimer{1.0};
 	int mCounter{0};
 	int mHealth{100};
+
+	float mAi1;
+	float mAi2;
+
+
 	entt::entity mSpellSign{entt::null};
 	entt::entity mBattleSign{entt::null};
 	entt::entity mSpellBackground{entt::null};
@@ -37,5 +44,4 @@ public:
 	virtual void FixedUpdate() override;
 	int SpriteOrder{0};
 private:
-
 };

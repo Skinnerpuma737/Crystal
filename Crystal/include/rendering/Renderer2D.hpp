@@ -91,7 +91,7 @@ namespace Cry {
 		void Render();
 
 	private:
-		std::vector<InstanceData>  mInstances;
+		std::vector<InstanceData>  mInstances{10000,InstanceData{}};
 		std::vector<Entity>        mSprites;
 		std::vector<GraphicsState> mStateSwaps;
 

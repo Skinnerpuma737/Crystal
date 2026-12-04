@@ -11,6 +11,7 @@
 #include "rendering/resources/GraphicsPipeline.hpp"
 #include "rendering/resources/Sampler.hpp"
 
+#include <execution>
 #include <malloc.h>
 using namespace Cry;
 
@@ -58,16 +59,16 @@ void Renderer2D::Render() {
 			continue;
 		}
 		mSprites.push_back(entity);
-		mInstances.push_back({
+		/*mInstances.push_back({
 			.Transform =
 				glm::scale(view.get<Transform>(entity).GetTransform(), { sp.mDimensions.x, sp.mDimensions.y, 1.0F }),
 			.SrcRect = sp.mSrcRect,
 			.Tint = sp.mTint,
-		});
+		});*/
 		sp.mAssignedInstanceData = true;
 	}
 
-	for (int i = mSprites.size() - 1; i >= 0; i--) {
+	/*for (int i = mSprites.size() - 1; i >= 0; i--) {
 		if (mSprites[i].IsValid() && view.get<EntityInfo>(mSprites[i]).Enabled) {
 			auto [sp, transform] = view.get<Sprite, Transform>(mSprites[i]);
 			mInstances[i].Transform =
@@ -82,21 +83,26 @@ void Renderer2D::Render() {
 		}
 		mSprites.erase(mSprites.begin() + i);
 		mInstances.erase(mInstances.begin() + i);
-	}
+	}*/
 
 	if (Sprite::sStateDirty) {
 
-		auto zip = std::ranges::views::zip(mSprites, mInstances);
+		/*auto zip = std::ranges::views::zip(mSprites, mInstances);
 		std::ranges::sort(zip, [&](const auto& lhs, const auto& rhs) {
 			Sprite& sp1 = view.get<Sprite>(std::get<0>(lhs));
 			Sprite& sp2 = view.get<Sprite>(std::get<0>(rhs));
 
 			return sp1.mDepth < sp2.mDepth;
+		});*/
+		std::sort(mSprites.begin(), mSprites.end(), [&](const auto& lhs, const auto& rhs) {
+			Sprite& sp1 = view.get<Sprite>(lhs);
+			Sprite& sp2 = view.get<Sprite>(rhs);
+			return sp1.mDepth < sp2.mDepth;
 		});
 
 		mStateSwaps.clear();
 
-		for (Entity entity : mSprites) {
+		for (Entity& entity : mSprites) {
 			Sprite& sp = view.get<Sprite>(entity);
 			if (mStateSwaps.empty()) {
 				std::pair<std::size_t, std::size_t> pipeline = { sp.mVertexShader, sp.mFragmentShader };
@@ -155,48 +161,25 @@ void Renderer2D::Render() {
 		for (auto& [id, layer] : mRenderLayers) {
 			layer->CreateRenderData(mSprites);
 		}
-		/*mStateSwaps.clear();
-		for (Entity entity : mSprites) {
-			Sprite& sp = view.get<Sprite>(entity);
-			if (mStateSwaps.empty()) {
-				std::pair<std::size_t,std::size_t> pipeline =
-		{sp.mVertexShader,sp.mFragmentShader}; auto it =
-		mCachedPipelineStates.find(pipeline); if (it ==
-		mCachedPipelineStates.end()) { PipelineDesc desc{ .Fragment =
-		*sp.mFragmentShader, .Vertex = *sp.mVertexShader, .InputRate =
-		VertexInputRate::Instance,
-					};
-					mCachedPipelineStates.emplace(pipeline,new
-		GraphicsPipeline(desc));
-				}
-				mStateSwaps.push_back({1,sp.mTexture,
-		mCachedPipelineStates.at(pipeline), pipeline});
-
-				continue;
-			}
-			GraphicsState& state = mStateSwaps.back();
-			std::pair<std::size_t,std::size_t> pipeline =
-		{sp.mVertexShader,sp.mFragmentShader}; if (state.Texture != sp.mTexture
-		|| pipeline != state.PipelineID) { auto it =
-		mCachedPipelineStates.find(pipeline); if (it ==
-		mCachedPipelineStates.end()) { PipelineDesc desc{ .Fragment =
-		*sp.mFragmentShader, .Vertex = *sp.mVertexShader, .InputRate =
-		VertexInputRate::Instance,
-					};
-					mCachedPipelineStates.emplace(pipeline,new
-		GraphicsPipeline(desc));
-				}
-				mStateSwaps.push_back({1,sp.mTexture,
-		mCachedPipelineStates.at(pipeline), pipeline}); continue;
-			}
-
-			state.Count++;*/
-		//}
-
 		Sprite::sStateDirty = false;
 	}
-	if (mInstances.size()) {
-		mInstanceBuffer.CopyData(mInstances.data(), mInstances.size() * sizeof(InstanceData), 0, true);
+	auto inst = mInstances.begin();
+	for (auto it = mSprites.begin(); it != mSprites.end();) {
+
+		if (!it->IsValid()) {
+			mSprites.erase(it++);
+			continue;
+		}
+		auto [sp, transform] = view.get<Sprite, Transform>(*it);
+		inst->Transform = glm::scale(transform.GetTransform(), { sp.mDimensions.x, sp.mDimensions.y, 1.0F });
+		inst->SrcRect = sp.mSrcRect;
+		inst->Tint = sp.mTint;
+
+		++inst;
+		++it;
+	}
+	if (mSprites.size()) {
+		mInstanceBuffer.CopyData(mInstances.data(), mSprites.size() * sizeof(InstanceData), 0, true);
 	}
 
 	for (auto& [id, layer] : mRenderLayers) {
@@ -204,8 +187,6 @@ void Renderer2D::Render() {
 	}
 
 	mFrame.StartInstance = 0;
-
-
 
 	mRenderPass.Begin();
 	// mRenderPass.BindUniformData<FrameData>(ShaderType::Vertex, &mFrame);
@@ -221,7 +202,7 @@ void Renderer2D::Render() {
 			mRenderPass.BindPipeline(*state.Pipeline);
 		}
 		mRenderPass.BindUniformBuffer(ShaderType::Vertex, mInstanceBuffer);
-		//mRenderPass.BindUniformBuffer(ShaderType::Fragment, mInstanceBuffer);
+		// mRenderPass.BindUniformBuffer(ShaderType::Fragment, mInstanceBuffer);
 
 		if (state.Layer) {
 			mFrame.ShaderInstance = state.Layer->mShaderInstance;
