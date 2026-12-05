@@ -10,6 +10,7 @@
 #include "glm/trigonometric.hpp"
 #include "rendering/Sprite.hpp"
 #include "rendering/resources/Texture.hpp"
+#include <iostream>
 
 BulletSystem::BulletSystem() : Cry::ISystem(3) {
 	constexpr int BULLET_COUNT = 5000;
@@ -19,7 +20,7 @@ BulletSystem::BulletSystem() : Cry::ISystem(3) {
 		bullet.AddComponent<Cry::Sprite>()
 			.SetTexture(Cry::Content::Load<Cry::Texture>("./content:/bullets.png"))
 			.SetDimensions({ 72, 72 })
-			.SetSrcRect({ 0, 0, 72, 72 })
+ 		.SetSrcRect({ 0, 0, 72, 72 })
 			.SetDepth(100 + i);
 		bullet.AddComponent<Bullet>();
 	}
@@ -32,8 +33,9 @@ void BulletSystem::Update() {
 		transform.SetPosition(glm::mix(glm::vec3(bullet.mPrevPosition, 0.0f), glm::vec3(bullet.Position, 0.0f),
 									   Cry::Time::InterpolationFactor()));
 
-		float rotation = glm::mix(bullet.mPrevRotation, bullet.Rotation, Cry::Time::InterpolationFactor());
-		transform.SetRotation({ 0, 0, rotation });
+		//float rotation = glm::mix(bullet.mPrevRotation, bullet.Rotation, 1.0f);
+		float delta = glm::mod((bullet.Rotation-bullet.mPrevRotation)+glm::pi<float>(),glm::tau<float>()) - glm::pi<float>();
+		transform.SetRotation({ 0, 0, bullet.mPrevRotation + delta*Cry::Time::InterpolationFactor() });
 
 		bullet.Fade += (0 - bullet.Fade) * 8 * Cry::Time::DeltaTime();
 		if (!bullet.Enabled) {
@@ -76,7 +78,7 @@ void BulletSystem::FixedUpdate() {
 			bullet.Velocity = glm::vec2(glm::cos(angle),glm::sin(angle)) * mag;
 			
 			bullet.Position += bullet.Velocity * Cry::Time::FixedTimestep();
-			bullet.Rotation = glm::atan(bullet.Velocity.y, bullet.Velocity.x) - glm::half_pi<float>();
+			bullet.Rotation = angle - glm::half_pi<float>();
 			
 
 			bullet.Ai2 -= Cry::Time::FixedTimestep();

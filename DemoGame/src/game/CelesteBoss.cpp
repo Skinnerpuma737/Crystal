@@ -161,6 +161,7 @@ void CelesteSystem::FixedUpdate() {
 			bullet.Enabled = true;
 			bullet.Type = 0;
 			bullet.Color = 0;
+			bullet.Ai = BulletAI::Straight;
 			return bullet;
 		}
 		throw std::runtime_error("out of bullets");
@@ -187,6 +188,7 @@ void CelesteSystem::FixedUpdate() {
 	};
 
 	constexpr glm::vec2 UMBRELLA{ 20, -100 };
+	constexpr glm::vec2 HAND{100,-20};
 
 	t += Cry::Time::FixedTimestep();
 	for (auto entity : view) {
@@ -315,17 +317,17 @@ void CelesteSystem::FixedUpdate() {
 		case AiStage::NonSpell2:
 			tint.a -= (tint.a > 0 ? Cry::Time::FixedTimestep() : 0);
 
-			if (counter % 200 == 0) {
-				counter = 0;
+			if (boss.mCounter % 200 == 0) {
+				boss.mCounter = 0;
 				if (boss.mAi2 > 0)
 					boss.mAi2 = -0.3;
 				else
 					boss.mAi2 = 0.3;
 				boss.Target = ChooseTarget(boss.Position, { 384, 0, 0 });
 			}
-			if (counter < 0)
-				counter = 0;
-			if (counter % 6 == 0) {
+			if (boss.mCounter < 0)
+				boss.mCounter = 0;
+			if (boss.mCounter % 6 == 0) {
 				for (int i = 0; i < 7; i++) {
 					float radians = (glm::tau<float>() / 7.0F) * i;
 					radians += boss.mAi1;
@@ -333,8 +335,8 @@ void CelesteSystem::FixedUpdate() {
 
 					Bullet& bullet = GetBullet();
 					bullet.Position =
-						glm::vec2(boss.Position) + dir * glm::sin((counter / 200.0F) * glm::tau<float>()) * 200.0F;
-					bullet.Velocity = dir * 150.0F * ((counter + 100) / 200.0F);
+						glm::vec2(boss.Position) + dir * glm::sin((boss.mCounter / 200.0F) * glm::tau<float>()) * 200.0F;
+					bullet.Velocity = dir * 150.0F * ((boss.mCounter + 100) / 200.0F);
 					bullet.Color = 3 + i;
 					bullet.Scale = 0.5F;
 
@@ -345,6 +347,56 @@ void CelesteSystem::FixedUpdate() {
 
 				boss.mAi1 += 0.1F;
 			}
+			break;
+		case AiStage::TwistedLotus:
+			tint.a += (tint.a < 1 ? Cry::Time::FixedTimestep() : 0);
+			
+			
+
+			if (boss.mCounter < 0) {
+				boss.mAi1 = 0.6;
+				break;
+			}
+			
+			if (boss.mCounter % 60 == 0 && boss.mCounter < 240) {
+				boss.Target = ChooseTarget(boss.Position, {384,0,0});
+				
+				for (int i = 0; i < 64; i++) {
+					float radians = (glm::tau<float>()/8.0f)*i;
+					radians += glm::floor((i/8.0f)+1)*0.3f;
+					glm::vec2 dir = {glm::cos(radians), glm::sin(radians)};
+
+					Bullet& bullet = GetBullet();
+					bullet.Position = glm::vec2(boss.Position) + HAND;
+					bullet.Velocity = dir * 10.0f * glm::floor((i/8.0f)+1.0f);
+					bullet.Color = 4+(boss.mCounter/60)*5;
+					bullet.Scale = 0.5f;
+					bullet.Type = 2;
+					
+				}
+			}
+
+			if (boss.mCounter > 280 & boss.mCounter < 340) {
+				for (auto entity : bView) {
+					Bullet& bullet = bView.get<Bullet>(entity);
+					if (!bullet.Enabled)
+						continue;
+					bullet.Velocity += glm::normalize(bullet.Velocity) * 200.0f * Cry::Time::FixedTimestep();
+					bullet.Ai = BulletAI::Curve;
+					bullet.Ai1 = boss.mAi1;
+					bullet.Ai2 = 2;
+				}
+			}
+
+			if (boss.mCounter > 380) {
+				if (boss.mAi1 > 0)
+					boss.mAi1 = -0.6;
+				else
+					boss.mAi1 = 0.6;
+	
+				boss.mCounter = -1;
+			}
+
 			break;
 		default:
 			break;

@@ -6,6 +6,7 @@ enum class AiStage {
 	NonSpell1,
 	SpellCard1,
 	NonSpell2,
+	TwistedLotus,
 	BossEnd,
 };
 enum class SpritePose {
