@@ -4,7 +4,6 @@ namespace Cry {
 	class EntityHandler;
 	class Content;
 	class GraphicsContext;
-	class Updater;
 
 	class Init {
 	public:
@@ -15,6 +14,5 @@ namespace Cry {
 		static EntityHandler*   sEntityHandler;
 		static Content*         sContentHandler;
 		static GraphicsContext* sGraphicsContext;
-		static Updater*         sUpdater;
 	};
 } // namespace Cry

@@ -69,7 +69,10 @@ RefCounted<SDL_GPUTexture> GraphicsContext::GetActiveRenderTarget(
 	SDL_GPUCommandBuffer* commandBuffer) {
 	SDL_GPUTexture* texture = nullptr;
 	std::uint32_t w, h;
-	SDL_WaitAndAcquireGPUSwapchainTexture(commandBuffer, mWindowPtr, &texture, &w, &h);
+	if (!SDL_WaitAndAcquireGPUSwapchainTexture(commandBuffer, mWindowPtr, &texture, nullptr, nullptr)) {
+		Logger::LogError("Uh oh");
+		return nullptr;
+	}
 	return texture;
 }
 
@@ -80,13 +83,10 @@ SDL_GPUTextureFormat Cry::GraphicsContext::GetSwapchainFormat() {
 void GraphicsContext::SetWindowSize(
 	const int& width,
 	const int& height) {
-	SDL_WaitForGPUIdle(mGpuDevicePtr);
 	mWidth = static_cast<std::uint32_t>(width);
 	mHeight = static_cast<std::uint32_t>(height);
-	SDL_SetWindowResizable(mWindowPtr, true);
-	SDL_SyncWindow(mWindowPtr);
-	SDL_SetWindowSize(mWindowPtr, mWidth, mHeight);
-	SDL_SyncWindow(mWindowPtr);
-	SDL_SetWindowResizable(mWindowPtr, false);
+
+	SDL_SetWindowSize(mWindowPtr,mWidth,mHeight);
+	SDL_SetWindowPosition(mWindowPtr,SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
 	SDL_SyncWindow(mWindowPtr);
 }

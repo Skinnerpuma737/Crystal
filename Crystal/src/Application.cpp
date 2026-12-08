@@ -31,8 +31,8 @@ void Application::Run() {
 		std::move(std::make_unique<ShaderHandler>()));
 
 	EntityHandler::AddSystem(std::move(std::make_unique<TransformSystem>()));
-	constexpr float delta = 1.0f/60.0f;
-	Time::SetFixedTimestep(delta);
+	constexpr float DELTA = 1.0f/60.0f;
+	Time::SetFixedTimestep(DELTA);
 	Time::Update();
 	
 

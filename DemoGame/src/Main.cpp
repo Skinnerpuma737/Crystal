@@ -85,7 +85,7 @@ void Main::Start() {
 }
 
 void Main::Update() {
-	// Cry::GraphicsContext::GetGraphicsContextPtr()->SetWindowSize(10, 960);
+	// Cry::GraphicsContext::GetGraphicsContextPtr()->SetWindowSize(10, 960);	
 }
 
 void Main::FixedUpdate() {}

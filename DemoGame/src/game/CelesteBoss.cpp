@@ -338,6 +338,8 @@ void CelesteSystem::FixedUpdate() {
 						glm::vec2(boss.Position) + dir * glm::sin((boss.mCounter / 200.0F) * glm::tau<float>()) * 200.0F;
 					bullet.Velocity = dir * 150.0F * ((boss.mCounter + 100) / 200.0F);
 					bullet.Color = 3 + i;
+					if (boss.mAi2 > 0)
+						bullet.Type = 1;
 					bullet.Scale = 0.5F;
 
 					bullet.Ai = BulletAI::Curve;
