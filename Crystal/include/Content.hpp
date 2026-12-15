@@ -24,7 +24,7 @@ namespace Cry {
 		virtual bool HandlerMatchesFiletype(const std::string& ext) = 0;
 		virtual void PackageFile(Stream& input, Stream& output, const std::string& ext) = 0;
 
-		virtual void* LoadAsset(Stream& input, const std::int64_t& size) = 0;
+		virtual void* LoadAsset(Stream& input, const std::int64_t& size, const std::string& source) = 0;
 		virtual void ReleaseAsset(void* asset) = 0; 
 	private:
 		std::type_index mOutputType;
@@ -195,7 +195,7 @@ namespace Cry {
 				if (!MatchCast<T>(handler->GetOutputType())) {
 					return AssetHandle<T>(0,nullptr);
 				}
-				void* loadedAsset = handler->LoadAsset(input, asset.Size);
+				void* loadedAsset = handler->LoadAsset(input, asset.Size, pkgInfo.Path);
 				input.Close();
 
 				if (nameIt != mNameToHandle.end()) {

@@ -18,7 +18,7 @@ void TextureHandler::PackageFile(Stream &input, Stream &output, const std::strin
 	}
 }
 
-void* TextureHandler::LoadAsset(Stream &input, const std::int64_t &size) {
+void* TextureHandler::LoadAsset(Stream &input, const std::int64_t &size, const std::string& source) {
 	std::uint8_t* buffer = new std::uint8_t[size];
 	input.Read(buffer, size);
 	Stream stream = Stream(buffer,size);

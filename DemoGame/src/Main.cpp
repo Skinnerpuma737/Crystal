@@ -1,5 +1,7 @@
 #include "Main.hpp"
 
+#include "SDL3/SDL_error.h"
+#include "SDL3_mixer/SDL_mixer.h"
 #include "Timing.hpp"
 #include "effect/PolarSprite.hpp"
 #include "effect/Scrolling.hpp"
@@ -12,18 +14,32 @@
 #include <Content.hpp>
 #include <entities/components/Transform.hpp>
 #include <input/Input.hpp>
+#include <iostream>
 #include <memory>
 #include <rendering/GraphicsContext.hpp>
 #include <rendering/Sprite.hpp>
-
+#include <audio/Mixer.hpp>
+#include <audio/AudioClip.hpp>
+#include <audio/Track.hpp>
 Main::Main() {}
-
+Cry::Track track;
 void Main::Start() {
 	// Cry::Content::CreatePackage("./res/core", "./core.pack");
+	new Cry::Mixer();
+	
+	Cry::Content::CreatePackage("./res/music", "./music.pack");
 	Cry::Content::CreatePackage("./res/shaders", "./shaders.pack");
 	Cry::Content::CreatePackage("./res/content", "./content.pack");
 	Cry::Content::LoadPackageIndex("./shaders.pack");
 	Cry::Content::LoadPackageIndex("./content.pack");
+	Cry::Content::LoadPackageIndex("./music.pack");
+
+
+	auto clip = *Cry::Content::Load<Cry::AudioClip>("./music:/test.mp3");
+	track = clip.CreateTrack(true);
+	track.Play();
+	
+
 	mRenderer.AddRenderLayer(std::move(std::make_unique<PolarShaderLayer>()));
 	Cry::EntityHandler::AddSystem(std::move(std::make_unique<SpellSignSystem>()));
 	Cry::EntityHandler::AddSystem(std::move(std::make_unique<CelesteSystem>()));
@@ -85,7 +101,9 @@ void Main::Start() {
 }
 
 void Main::Update() {
-	// Cry::GraphicsContext::GetGraphicsContextPtr()->SetWindowSize(10, 960);	
+	// Cry::GraphicsContext::GetGraphicsContextPtr()->SetWindowSize(10, 960);
+	Cry::Mixer::Update();
+	std::cout << MIX_GetTrackPlaybackPosition(track.get()) << std::endl;
 }
 
 void Main::FixedUpdate() {}

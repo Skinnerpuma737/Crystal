@@ -53,7 +53,7 @@ namespace Cry {
 			ReadOnly = SDL_IO_STATUS_READONLY,
 			WriteOnly = SDL_IO_STATUS_WRITEONLY,
 		};
-
+		Stream() = default;
 		/**
 		 * @brief
 		 * Opens a stream for a file

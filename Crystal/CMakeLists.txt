@@ -82,6 +82,12 @@ FetchContent_Declare(
 )
 
 FetchContent_Declare(
+	SDL3_mixer
+	GIT_REPOSITORY https://github.com/libsdl-org/SDL_mixer.git 
+	GIT_TAG release-3.2.6
+)
+
+FetchContent_Declare(
 	glm
 	GIT_REPOSITORY https://github.com/g-truc/glm.git
 	GIT_TAG 1.0.3
@@ -92,6 +98,8 @@ FetchContent_Declare(
 	GIT_REPOSITORY https://github.com/skypjack/entt.git
 	GIT_TAG v3.16.0
 )
+
+
 
 #FetchContent_Declare(
 #	lua
@@ -116,6 +124,7 @@ FetchContent_MakeAvailable(SDL3)
 FetchContent_MakeAvailable(SDL3_image)
 FetchContent_MakeAvailable(SDL3_shadercross)
 FetchContent_MakeAvailable(SDL3_ttf)
+FetchContent_MakeAvailable(SDL3_mixer)
 FetchContent_MakeAvailable(glm)
 FetchContent_MakeAvailable(entt)
 
@@ -135,6 +144,7 @@ set(HEADERS
 	"include/Content.hpp"
 	"include/contentHandlers/TextureHandler.hpp"
 	"include/contentHandlers/ShaderHandler.hpp"
+	"include/contentHandlers/AudioHandler.hpp"
 
 	"include/generic/RefCounter.hpp"
 	"include/generic/SubAllocator.hpp"
@@ -147,6 +157,10 @@ set(HEADERS
 	"include/io/File.hpp"
 
 	"include/input/Input.hpp"
+
+	"include/audio/AudioClip.hpp"
+	"include/audio/Mixer.hpp"
+	"include/audio/Track.hpp"
 
 	"include/rendering/GraphicsContext.hpp"
 	"include/rendering/RenderPass.hpp"
@@ -174,6 +188,7 @@ set(SOURCES
 	"src/Content.cpp"
 	"src/contentHandlers/TextureHandler.cpp"
 	"src/contentHandlers/ShaderHandler.cpp"
+	"src/contentHandlers/AudioHandler.cpp"
 
 	"src/generic/RefCounter.cpp"
 	"src/generic/SubAllocator.cpp"
@@ -185,6 +200,9 @@ set(SOURCES
 	"src/io/File.cpp"
 
 	"src/input/Input.cpp"
+
+	#"src/audio/AudioClip.cpp"
+	"src/audio/Mixer.cpp"
 
 	"src/rendering/GraphicsContext.cpp"
 	"src/rendering/RenderPass.cpp"
@@ -218,6 +236,7 @@ if (${CRYSTAL_STATIC})
 		SDL3_image::SDL3_image-static
 		SDL3_shadercross::SDL3_shadercross-static
 		SDL3_ttf::SDL3_ttf-static
+		SDL3_mixer::SDL3_mixer-static
 	)
 else()
 	set(SDL_LIBS 
@@ -225,6 +244,7 @@ else()
 		SDL3_image::SDL3_image
 		SDL3_shadercross::SDL3_shadercross
 		SDL_ttf::SDL3_ttf-shared
+		SDL3_mixer::SDL3_mixer-shared
 	)
 endif(${CRYSTAL_STATIC})
 

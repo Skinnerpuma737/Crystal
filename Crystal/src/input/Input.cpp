@@ -24,7 +24,7 @@ bool Input::IsKeyDown(
 
 bool Input::IsKeyPressed(
 	const Keys& key) {
-	std::cout << mPreviousStates[static_cast<std::uint32_t>(key)] << "," << mKeyState[static_cast<std::uint32_t>(key)] << "\n";
+//	std::cout << mPreviousStates[static_cast<std::uint32_t>(key)] << "," << mKeyState[static_cast<std::uint32_t>(key)] << "\n";
 	return !mPreviousStates[static_cast<std::uint32_t>(key)] && mKeyState[static_cast<std::uint32_t>(key)];
 }
 

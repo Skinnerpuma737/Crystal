@@ -49,7 +49,7 @@ void ShaderHandler::PackageFile(Stream& input, Stream& output, const std::string
 	SDL_free(meta);
 }
 
-void* ShaderHandler::LoadAsset(Stream& input, const std::int64_t& size) {
+void* ShaderHandler::LoadAsset(Stream& input, const std::int64_t& size, const std::string& source) {
 	
 	Info info = {};
 	input.Read<Info>(&info);

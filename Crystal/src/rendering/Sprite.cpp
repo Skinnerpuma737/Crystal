@@ -61,6 +61,9 @@ Sprite& Sprite::SetFragmentShader(
 Sprite& Sprite::SetTexture(
 	const AssetHandle<Texture>& texture) {
 	mTexture = texture;
+	Texture& resource = *mTexture;
+	mDimensions.x = resource.GetWidth() * mSrcRect.z;
+	mDimensions.y = resource.GetHeight() * mSrcRect.w;
 	sStateDirty = true;
 	return *this;
 }
