@@ -49,3 +49,4 @@ out
 .vscode
 THUMBS.db
 CMakeCache.json
+compile_commands.json
